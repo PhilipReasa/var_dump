@@ -1,47 +1,73 @@
-.pad-left-s {
-  padding-left: 10px; }
-
-.pad-top-m {
-  padding-top: 30px; }
-
-.margin-top-m {
-  margin-top: 30px; }
-
-.black-text {
-  color: black !important; }
+:root {
+  font-family: system-ui, sans-serif;
+  color: #292524;
+  background: #faf9f6;
+  line-height: 1.55;
+}
 
 body {
-  font-family: "Roboto", sans-serif;
-  color: #bc2d09; }
-  body .main-content {
-    max-width: 1200px;
-    margin-left: auto;
-    margin-right: auto; }
-  body a:hover, body a:visited, body a:active, body a:focus {
-    text-decoration: none; }
-  body .btn {
-    color: #bc2d09; }
-    body .btn a:hover, body .btn a:visited, body .btn a:active, body .btn a:focus {
-      color: #bc2d09; }
-  body nav.navbar-custom {
-    border-bottom: 2px solid #bc2d09;
-    border-radius: 0px; }
-    body nav.navbar-custom .probity {
-      padding: 15px; }
-  body #example {
-    padding: 30px;
-    word-wrap: break-word;
-    background-color: lightgray; }
-  body .btn.btn-defualt {
-    border-color: #bc2d09;
-    background-color: transparent;
-    width: 100%;
-    font-size: 18px;
-    transition: all 0.3s ease;
-    color: #bc2d09; }
-    body .btn.btn-defualt:hover {
-      background-color: #bc2d09;
-      color: white; }
+  margin: 0;
+}
 
-.modal-body {
-  color: black; }
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+}
+
+#version {
+  margin-left: 0.4rem;
+  color: #57534e;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+h1, h2 {
+  line-height: 1.2;
+}
+
+a {
+  color: #912018;
+  margin-right: 1rem;
+}
+
+section {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border: 1px solid #e5e0d7;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+section h2 {
+  margin-top: 0;
+}
+
+pre {
+  overflow: auto;
+  background: #f5f3ef;
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+button {
+  border: 0;
+  border-radius: 0.5rem;
+  padding: 0.65rem 1rem;
+  background: #912018;
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}

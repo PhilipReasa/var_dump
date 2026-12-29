@@ -1,5 +1,5 @@
 import { html, render } from "lit";
-import { ACTIONS, COLOR_FIELDS } from "../constants.js";
+import { COLOR_FIELDS } from "../constants.js";
 import {
   iconBrandMark,
   iconCollapseAll,
@@ -383,6 +383,7 @@ export function mountVarMasterpieceModal({
   parseMs = 0,
   colors = {},
   cascade = false,
+  onOpenOptions,
 }) {
   const renderStart = performance.now();
   const host = document.createElement("div");
@@ -445,10 +446,6 @@ export function mountVarMasterpieceModal({
   const toggleFullScreen = () => {
     fullScreen = !fullScreen;
     draw();
-  };
-
-  const openOptions = () => {
-    chrome.runtime.sendMessage({ action: ACTIONS.openOptionsPage });
   };
 
   const draw = () => {
@@ -521,15 +518,19 @@ export function mountVarMasterpieceModal({
                       >
                         ${fullScreen ? iconMinimize() : iconMaximize()}
                       </button>
-                      <button
-                        type="button"
-                        class="header-btn icon-only"
-                        title="Settings"
-                        aria-label="Settings"
-                        @click=${openOptions}
-                      >
-                        ${iconSettings()}
-                      </button>
+                      ${onOpenOptions
+                        ? html`
+                            <button
+                              type="button"
+                              class="header-btn icon-only"
+                              title="Settings"
+                              aria-label="Settings"
+                              @click=${onOpenOptions}
+                            >
+                              ${iconSettings()}
+                            </button>
+                          `
+                        : ""}
                     `
                   : ""}
                 <button

@@ -19,6 +19,7 @@ function showModal(dumps, rawSelection = "", parseMs = 0) {
     parseMs,
     colors: currentOptions.colors ?? {},
     cascade: coerceOptionBoolean(currentOptions.cascade, false),
+    onOpenOptions: () => chrome.runtime.sendMessage({ action: ACTIONS.openOptionsPage }),
   });
 }
 

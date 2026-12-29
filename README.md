@@ -1,14 +1,14 @@
 # var_dump
 
 var_dumps --> var_masterpieces!
-[philipreasa.github.io/var_dump](http://philipreasa.github.io/var_dump/)
+[Try the live demo](https://philipreasa.github.io/var_dump/)
 
 ![sample](https://cloud.githubusercontent.com/assets/1691316/20464548/aca2261e-aefd-11e6-8f81-0abba3357a03.gif)
 
 ## What is var_dump
 
 var_dump is a work-in-progress chrome extension that will parse a var_dump out of the DOM and make it pretty!
-Also, Just FYI, we are now over on the chrome store: [Here!](https://chrome.google.com/webstore/detail/varmasterpiece/chfhddogiigmfpkcmgfpolalagdcamkl).
+Also, Just FYI, we are now over on the chrome store: [Here!](https://chromewebstore.google.com/detail/varmasterpiece/chfhddogiigmfpkcmgfpolalagdcamkl).
 
 ## Here's The Deal
 
@@ -17,6 +17,18 @@ Trying to read var_dumps is a lot like trying to read multiple lines of text wit
 Actually, that is exactly what is it.
 
 So here is a simple solution to this problem. Hope it works for you!
+
+## Documentation site
+
+Run `npm ci`, then `npm run build:docs` and serve `_site/` (for example,
+`python3 -m http.server --directory _site`). The build uses the extension's
+manifest version, parser, and viewer directly, so the demo needs no separate
+version bump or UI update.
+
+In the repository's **Settings → Pages**, set **Source** to **GitHub Actions**
+(rather than deploying the `docs/` folder from a branch). The workflow rebuilds
+and publishes the demo on every push to `master`. It previews the code in this
+repository; the Chrome Web Store may be on a different release.
 
 ## Versioning
 

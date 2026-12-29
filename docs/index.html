@@ -1,331 +1,49 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
   <head>
-    <title>Var_Masterpiece</title>
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap@3.3.5/dist/css/bootstrap.min.css"
-    />
-    <link
-      href="https://fonts.googleapis.com/css?family=Roboto:400,700,900,300"
-      rel="stylesheet"
-      type="text/css"
-    />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>var_masterpiece — A better way to read PHP var_dumps</title>
+    <link rel="icon" href="extension.png" />
     <link rel="stylesheet" href="css/main.css" />
-    <link rel="stylesheet" href="css/var_dump.css" />
-
-    <script
-      type="text/javascript"
-      src="https://cdn.jsdelivr.net/npm/jquery@2.1.4/dist/jquery.min.js"
-    ></script>
-    <script
-      type="text/javascript"
-      src="https://cdn.jsdelivr.net/npm/bootstrap@3.3.5/dist/js/bootstrap.min.js"
-    ></script>
-    <script type="text/javascript" src="js/varDumpListenerTools.js"></script>
+    <script defer src="var_dump_grammar.js"></script>
+    <script defer src="demo.js"></script>
   </head>
-
   <body>
-    <nav class="navbar navbar-custom">
-      <div class="container-fluid">
-        <a
-          class="navbar-brand"
-          target="_blank"
-          href="https://chrome.google.com/webstore/detail/varmasterpiece/chfhddogiigmfpkcmgfpolalagdcamkl"
-        >
-          <img
-            class="pull-left"
-            alt="Brand"
-            height="20px"
-            src="img/icon2_128_tightcrop.png"
-          />
-          <span class="pad-left-s black-text">Var Masterpiece</span>
-        </a>
-      </div>
-    </nav>
+    <main>
+      <header>
+        <img src="extension.png" alt="" width="48" height="48" />
+        <span>var_masterpiece <span id="version"></span></span>
+      </header>
+      <h1>Make PHP var_dumps easier to read</h1>
+      <p>
+        Turn nested PHP debug output into an interactive tree. Expand the parts
+        you want to inspect and collapse everything else.
+      </p>
+      <p>
+        <a href="https://chromewebstore.google.com/detail/varmasterpiece/chfhddogiigmfpkcmgfpolalagdcamkl">Get the Chrome extension</a>
+        <a href="https://github.com/PhilipReasa/var_dump">View source</a>
+      </p>
 
-    <section class="main-content container">
-      <div class="row">
-        <h1 class="col-sm-12 pad-top-m text-center">
-          Making Var_Dumps Beautiful
-        </h1>
-      </div>
-
-      <div class="row">
-        <div class="col-sm-8 col-sm-offset-2 black-text text-center">
-          <p>
-            Complex var_dumps are hard to read unless you do extra work to
-            format them. This chrome extension does that work for you, and turns
-            nasty var_dumps into something much more beautifull
-          </p>
-        </div>
-      </div>
-
-      <div class="row">
-        <div class="col-sm-offset-2 col-sm-8">
-          <section id="example" class="margin-top-m">
-            object(ExampleObject)#1 (8) { ["ExtensionName"]=> string(15)
-            "Var_Masterpiece" ["AuthorName"]=> string(12) "Philip Reasa"
-            ["ExtensionAbilities"]=> array(4) { ["Tree Nesting Structure"]=>
-            array(3) { ["Arbitrary Depth?"]=> string(4) "Yup!" ["Expanding and
-            Collapsing?"]=> string(7) "You bet" ["Associative Arrays?"]=>
-            string(13) "Apparently :P" } [0]=> string(31) "Customizable Data
-            Type Coloring" [1]=> string(18) "Automatically Runs" [2]=>
-            string(28) "Selectively Run Within A Page" } ["GitHub"]=> string(49)
-            "Contribute here: https://github.com/PhilipReasa/var_dump"
-            ["TestBooleans"]=> bool(true) ["TestInts"]=> int(1) ["TestFloats"]=>
-            float(3.14) ["TestNulls"]=> NULL }
-          </section>
-        </div>
-      </div>
-
-      <div class="row margin-top-m">
-        <div class="col-sm-8 col-sm-offset-2">
-          <button id="showVarDump" class="btn btn-defualt">
-            Make Beautiful
-          </button>
-        </div>
-      </div>
-
-      <div class="row margin-top-m">
-        <div class="col-sm-8 col-sm-offset-2">
-          <a
-            href="https://chrome.google.com/webstore/detail/varmasterpiece/chfhddogiigmfpkcmgfpolalagdcamkl"
-            class="btn btn-defualt"
-          >
-            Get the Chrome Extension
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <div
-      class="modal fade"
-      id="notChrome"
-      tabindex="-1"
-      role="dialog"
-      aria-labelledby="myModalLabel"
-    >
-      <div class="modal-dialog">
-        <div class="modal-content">
-          <div class="modal-header">
-            <button
-              type="button"
-              class="close"
-              data-dismiss="modal"
-              aria-label="Close"
-            >
-              <span aria-hidden="true">&times;</span>
-            </button>
-            <h4 class="modal-title" id="myModalLabel">Chrome Extension</h4>
-          </div>
-          <div class="modal-body">
-            This website is for a chrome extension. It doesn't look like you are
-            using chrome, hence this website is really no use to you :( sorry!
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-default" data-dismiss="modal">
-              Got it
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="VAR_DUMP-DEADBEEF hide">
-      <div class="var_dump_modal">
-        <div id="header">
-          <div class="iconContainer">
-            <div id="expandAll">
-              <img class="svgIcon" src="img/chevron-sign-down.svg" />Expand All
-            </div>
-            <div id="collapseAll">
-              <img
-                class="svgIcon rotate180"
-                src="img/chevron-sign-down.svg"
-              />Collapse All
-            </div>
-            <div class="closeModal">
-              <img class="svgIcon" src="img/close.svg" />
-            </div>
-            <div class="fullScreen">
-              <img class="svgIcon" src="img/expand.svg" />
-            </div>
-          </div>
-        </div>
-        <div class="VAR_DUMP-DEADBEEF">
-          <style type="text/css">
-            .VAR_DUMP-DEADBEEF #var_dump .bool {
-              color: null;
-            }
-            .VAR_DUMP-DEADBEEF #var_dump .int {
-              color: null;
-            }
-            .VAR_DUMP-DEADBEEF #var_dump .float {
-              color: null;
-            }
-            .VAR_DUMP-DEADBEEF #var_dump .null {
-              color: null;
-            }
-            .VAR_DUMP-DEADBEEF #var_dump .array {
-              color: null;
-            }
-            .VAR_DUMP-DEADBEEF #var_dump .object {
-              color: null;
-            }
-            .VAR_DUMP-DEADBEEF #var_dump .string {
-              color: null;
-            }
-          </style>
-          <div class="var_dump_modal">
-            <div id="header">
-              <div class="iconContainer">
-                <div id="expandAll">
-                  <img
-                    class="svgIcon"
-                    src="chrome-extension://chfhddogiigmfpkcmgfpolalagdcamkl/images/chevron-sign-down.svg"
-                  />Expand All
-                </div>
-                <div id="collapseAll">
-                  <img
-                    class="svgIcon rotate180"
-                    src="chrome-extension://chfhddogiigmfpkcmgfpolalagdcamkl/images/chevron-sign-down.svg"
-                  />Collapse All
-                </div>
-                <div class="closeModal">
-                  <img
-                    class="svgIcon"
-                    src="chrome-extension://chfhddogiigmfpkcmgfpolalagdcamkl/images/close.svg"
-                  />
-                </div>
-                <div class="settings">
-                  <img
-                    class="svgIcon"
-                    src="chrome-extension://chfhddogiigmfpkcmgfpolalagdcamkl/images/gear.svg"
-                  />
-                </div>
-                <div class="fullScreen">
-                  <img
-                    class="svgIcon"
-                    src="chrome-extension://chfhddogiigmfpkcmgfpolalagdcamkl/images/expand.svg"
-                  />
-                </div>
-              </div>
-            </div>
-            <div id="var_dump">
-              <ul id="root">
-                <li class="openClose">
-                  <span class="svgIcon openCloseIcon"
-                    ><img
-                      src="chrome-extension://chfhddogiigmfpkcmgfpolalagdcamkl/images/angle-arrow-down.svg" /></span
-                  ><span class="objectName">foo</span
-                  ><span class="object">
-                    (object) <span class="objectReference">[Object ID #1]</span
-                    ><span class="propertyCount">[10 properties]</span></span
-                  >
-                  <ul>
-                    <li>
-                      <span class="key">ExtensionName: </span
-                      ><span class="string">(string) "Var_Masterpiece"</span>
-                    </li>
-                    <li>
-                      <span class="key">AuthorName: </span
-                      ><span class="string">(string) "Philip Reasa"</span>
-                    </li>
-                    <li><span class="key">ExtensionAbilities: </span></li>
-                    <li class="openClose">
-                      <span class="svgIcon openCloseIcon"
-                        ><img
-                          src="chrome-extension://chfhddogiigmfpkcmgfpolalagdcamkl/images/angle-arrow-down.svg" /></span
-                      ><span class="array"
-                        >(array)
-                        <span class="arrayElementCount"
-                          >[5 elements]</span
-                        ></span
-                      >
-                      <ul>
-                        <li>
-                          <span class="key">0: </span
-                          ><span class="string"
-                            >(string) "Tree Nesting Structure"</span
-                          >
-                        </li>
-                        <li>
-                          <span class="key">1: </span
-                          ><span class="string"
-                            >(string) "Customizable Data Type Coloring"</span
-                          >
-                        </li>
-                        <li>
-                          <span class="key">2: </span
-                          ><span class="string"
-                            >(string) "Collapse/Expand"</span
-                          >
-                        </li>
-                        <li>
-                          <span class="key">3: </span
-                          ><span class="string"
-                            >(string) "Automatically Run"</span
-                          >
-                        </li>
-                        <li>
-                          <span class="key">4: </span
-                          ><span class="string"
-                            >(string) "Run Within A Page"</span
-                          >
-                        </li>
-                      </ul>
-                    </li>
-                    <li>
-                      <span class="key">GitHub: </span
-                      ><span class="string"
-                        >(string) "Contribute here:
-                        https://github.com/PhilipReasa/var_dump"</span
-                      >
-                    </li>
-                    <li><span class="key">TestAssociativeArrays: </span></li>
-                    <li class="openClose">
-                      <span class="svgIcon openCloseIcon"
-                        ><img
-                          src="chrome-extension://chfhddogiigmfpkcmgfpolalagdcamkl/images/angle-arrow-down.svg" /></span
-                      ><span class="array"
-                        >(array)
-                        <span class="arrayElementCount">[1 element]</span></span
-                      >
-                      <ul>
-                        <li>
-                          <span class="key">testing: </span
-                          ><span class="string">(string) "It works!"</span>
-                        </li>
-                      </ul>
-                    </li>
-                    <li>
-                      <span class="key">TestBooleans: </span
-                      ><span class="bool">(boolean) true </span>
-                    </li>
-                    <li>
-                      <span class="key">TestInts: </span
-                      ><span class="int">(integer) 1 </span>
-                    </li>
-                    <li>
-                      <span class="key">TestFloats: </span
-                      ><span class="float">(float) 1.004 </span>
-                    </li>
-                    <li>
-                      <span class="key">TestNulls: </span
-                      ><span class="null">(null) NULL</span>
-                    </li>
-                    <li>
-                      <span class="key">Private:foo:private: </span
-                      ><span class="bool">(boolean) true </span>
-                    </li>
-                  </ul>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+      <section aria-labelledby="example-title">
+        <h2 id="example-title">Try it without installing</h2>
+        <p>This demo uses the same parser and viewer as the extension.</p>
+        <pre id="example">array(3) {
+  ["project"]=&gt;
+  string(15) "var_masterpiece"
+  ["features"]=&gt;
+  array(2) {
+    [0]=&gt;
+    string(15) "Expandable tree"
+    [1]=&gt;
+    string(17) "Type highlighting"
+  }
+  ["enabled"]=&gt;
+  bool(true)
+}</pre>
+        <button id="showVarDump" type="button" disabled>Open interactive viewer</button>
+        <noscript><p>Enable JavaScript to try the interactive viewer.</p></noscript>
+      </section>
+    </main>
   </body>
 </html>

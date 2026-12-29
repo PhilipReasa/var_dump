@@ -12,3 +12,6 @@
 
 # Packages
 node_modules/
+
+# Built GitHub Pages site
+/_site/

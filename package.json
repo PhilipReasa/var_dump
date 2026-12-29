@@ -17,11 +17,12 @@
   },
   "scripts": {
     "build": "node build.mjs",
+    "build:docs": "node build-docs.mjs",
     "watch": "node build.mjs --watch",
     "lint": "eslint .",
     "test:unit": "node --test tests/parsing.test.mjs",
-    "test:e2e": "node --test tests/extension.e2e.test.mjs",
-    "test": "npm run build && node --test tests/lint.test.mjs tests/parsing.test.mjs tests/extension.e2e.test.mjs"
+    "test:e2e": "npm run build:docs && node --test tests/extension.e2e.test.mjs",
+    "test": "npm run build && npm run build:docs && node --test tests/lint.test.mjs tests/parsing.test.mjs tests/extension.e2e.test.mjs"
   },
   "repository": {
     "type": "git",

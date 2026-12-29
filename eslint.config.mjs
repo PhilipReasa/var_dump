@@ -6,6 +6,7 @@ export default [
     ignores: [
       "node_modules/**",
       "docs/**",
+      "_site/**",
       "_archived_builds/**",
       "extra_images/**",
       "test_pages/**",
@@ -29,7 +30,7 @@ export default [
     },
   },
   {
-    files: ["build.mjs", "eslint.config.mjs", "tests/**/*.mjs"],
+    files: ["build*.mjs", "eslint.config.mjs", "tests/**/*.mjs"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",

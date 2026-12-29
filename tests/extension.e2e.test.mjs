@@ -9,6 +9,14 @@ import { spawn } from "node:child_process";
 const ROOT = path.resolve(import.meta.dirname, "..");
 const EXT_DIR = path.join(ROOT, "var_masterpiece_extension");
 const TEST_PAGES_DIR = path.join(ROOT, "test_pages");
+const SITE_DIR = path.join(ROOT, "_site");
+const SITE_FILES = new Map([
+  ["index.html", "text/html; charset=utf-8"],
+  ["css/main.css", "text/css"],
+  ["extension.png", "image/png"],
+  ["var_dump_grammar.js", "text/javascript"],
+  ["demo.js", "text/javascript"],
+]);
 
 const CHROME_CANDIDATES = [
   process.env.CHROME_PATH,
@@ -224,6 +232,15 @@ describe(
           );
           return;
         }
+        const siteFile = reqPath.startsWith("docs/") ? reqPath.slice(5) : null;
+        if (SITE_FILES.has(siteFile)) {
+          const sitePath = path.join(SITE_DIR, siteFile);
+          if (fs.existsSync(sitePath)) {
+            res.writeHead(200, { "Content-Type": SITE_FILES.get(siteFile) });
+            res.end(fs.readFileSync(sitePath));
+            return;
+          }
+        }
         const filePath = path.join(TEST_PAGES_DIR, reqPath);
         if (fs.existsSync(filePath)) {
           res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
@@ -292,6 +309,40 @@ describe(
       await sleep(250);
       if (userDataDir) {
         fs.rmSync(userDataDir, { recursive: true, force: true });
+      }
+    });
+
+    it("opens the live docs demo with the current manifest version and viewer", async () => {
+      const manifest = JSON.parse(fs.readFileSync(path.join(EXT_DIR, "manifest.json"), "utf8"));
+      const tab = await openPage(`${baseUrl}/docs/index.html`, {
+        waitForSelector: "#showVarDump:not(:disabled)",
+      });
+      try {
+        assert.equal(
+          await tab.evaluate(`document.querySelector("#version").textContent`),
+          `v${manifest.version}`
+        );
+        const result = await tab.evaluate(`(() => {
+          document.querySelector("#showVarDump").click();
+          const root = document.querySelector("[data-var-masterpiece]").shadowRoot;
+          const tree = root.querySelector(".vd-tree");
+          const text = tree.textContent;
+          root.querySelector('[aria-label="Collapse all"]').click();
+          const collapsed = !tree.textContent.includes("Expandable tree");
+          root.querySelector('[aria-label="Expand all"]').click();
+          const expanded = tree.textContent.includes("Expandable tree");
+          const hasSettings = !!root.querySelector('[aria-label="Settings"]');
+          root.querySelector('.close-btn').click();
+          return { text, collapsed, expanded, hasSettings,
+            closed: !document.querySelector("[data-var-masterpiece]") };
+        })()`);
+        assert.match(result.text, /Expandable tree/);
+        assert.equal(result.collapsed, true);
+        assert.equal(result.expanded, true);
+        assert.equal(result.hasSettings, false);
+        assert.equal(result.closed, true);
+      } finally {
+        await tab.close();
       }
     });
 
