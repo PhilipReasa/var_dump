@@ -1,5 +1,5 @@
 import { html, render } from "lit";
-import { ACTIONS } from "../constants.js";
+import { ACTIONS, COLOR_FIELDS } from "../constants.js";
 import {
   iconBrandMark,
   iconCollapseAll,
@@ -349,20 +349,20 @@ const MODAL_STYLES = `
 
 function colorStyleString(colors) {
   const vars = [];
-  for (const key of [
-    "int",
-    "float",
-    "string",
-    "bool",
-    "array",
-    "object",
-    "null",
-  ]) {
-    if (colors?.[key]) {
-      vars.push(`--vd-${key}: ${colors[key]}`);
+  for (const { cssKey } of COLOR_FIELDS) {
+    if (colors?.[cssKey]) {
+      vars.push(`--vd-${cssKey}: ${colors[cssKey]}`);
     }
   }
   return vars.join("; ");
+}
+
+function formatFooterLabel(hasDumps, dumpCount) {
+  if (!hasDumps) {
+    return "Unparsed selection";
+  }
+  const noun = dumpCount > 1 ? `${dumpCount} var_dumps` : "var_dump";
+  return `${noun} made into a masterpiece in `;
 }
 
 /**
@@ -391,7 +391,6 @@ export function mountVarMasterpieceModal({
 
   let fullScreen = false;
   let collapsed = new Set();
-  let totalMs = parseMs;
 
   const cleanup = () => {
     window.removeEventListener("keydown", onKeyDown);
@@ -455,9 +454,7 @@ export function mountVarMasterpieceModal({
   const draw = () => {
     const hasDumps = Array.isArray(dumps);
     const dumpCount = hasDumps ? dumps.length : 0;
-    const footerLabel = hasDumps
-      ? `${dumpCount > 1 ? `${dumpCount} var_dumps` : "var_dump"} made into a masterpiece in ${formatDuration(totalMs)}`
-      : "Unparsed selection";
+    const footerLabel = formatFooterLabel(hasDumps, dumpCount);
 
     render(
       html`
@@ -567,7 +564,7 @@ export function mountVarMasterpieceModal({
             </div>
 
             <div class="footer">
-              <span>${footerLabel}</span>
+              <span class="footer-label">${footerLabel}<span class="footer-duration"></span></span>
               <span><span class="kbd">Esc</span>to close</span>
             </div>
           </div>
@@ -580,8 +577,13 @@ export function mountVarMasterpieceModal({
   window.addEventListener("keydown", onKeyDown);
   draw();
   document.body.appendChild(host);
-  totalMs = parseMs + (performance.now() - renderStart);
-  draw();
+  const totalMs = parseMs + (performance.now() - renderStart);
+  if (Array.isArray(dumps)) {
+    const durationEl = shadow.querySelector(".footer-duration");
+    if (durationEl) {
+      durationEl.textContent = formatDuration(totalMs);
+    }
+  }
 
   return { close: cleanup, host };
 }

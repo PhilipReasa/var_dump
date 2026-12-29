@@ -1,5 +1,5 @@
 import { LitElement, html, css } from "lit";
-import { COLOR_FIELDS } from "../constants.js";
+import { COLOR_FIELDS, coerceOptionBoolean } from "../constants.js";
 
 const DEFAULT_COLOR = "default";
 
@@ -169,8 +169,8 @@ export class VarMasterpieceOptions extends LitElement {
     }
 
     this._colors = nextColors;
-    this._cascade = vals.cascade === undefined ? true : vals.cascade === "true" || vals.cascade === true;
-    this._autorun = vals.autorun === undefined ? true : vals.autorun === "true" || vals.autorun === true;
+    this._cascade = coerceOptionBoolean(vals.cascade, true);
+    this._autorun = coerceOptionBoolean(vals.autorun, true);
     this._loaded = true;
   }
 

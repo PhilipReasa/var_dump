@@ -15,7 +15,7 @@ export default [
   },
   js.configs.recommended,
   {
-    files: ["src/**/*.js", "var_masterpiece_extension/core/service_worker/**/*.js"],
+    files: ["src/**/*.js"],
     languageOptions: {
       ecmaVersion: "latest",
       sourceType: "module",

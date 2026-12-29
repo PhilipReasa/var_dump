@@ -13,8 +13,7 @@
     "storage"
   ],
   "background": {
-    "service_worker": "core/service_worker/serviceWorker.js",
-    "type": "module"
+    "service_worker": "dist/serviceWorker.js"
   },
   "content_scripts": [
     {

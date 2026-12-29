@@ -1,4 +1,4 @@
-import { ACTIONS } from "./constants.js";
+import { ACTIONS, coerceOptionBoolean } from "./constants.js";
 import {
   parseVarDumpFromPage,
   parseVarDumpFromSelection,
@@ -18,8 +18,7 @@ function showModal(dumps, rawSelection = "", parseMs = 0) {
     rawSelection,
     parseMs,
     colors: currentOptions.colors ?? {},
-    cascade:
-      currentOptions.cascade === true || currentOptions.cascade === "true",
+    cascade: coerceOptionBoolean(currentOptions.cascade, false),
   });
 }
 
@@ -48,7 +47,7 @@ chrome.runtime.sendMessage({ action: ACTIONS.getAllOptions }, (response) => {
     currentOptions = response;
   }
 
-  if (currentOptions.autorun === true || currentOptions.autorun === "true") {
+  if (coerceOptionBoolean(currentOptions.autorun, false)) {
     autoRun();
   }
 });

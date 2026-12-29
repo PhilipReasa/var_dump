@@ -1,4 +1,4 @@
-import { describe, it, before, after } from "node:test";
+import { describe, it, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import fs from "node:fs";
@@ -21,6 +21,26 @@ const CHROME_CANDIDATES = [
 const CHROME_PATH = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function waitFor(
+  fn,
+  { timeoutMs = 4000, intervalMs = 50, message = "Timed out waiting for condition" } = {}
+) {
+  const deadline = Date.now() + timeoutMs;
+  let lastError;
+  while (Date.now() < deadline) {
+    try {
+      const value = await fn();
+      if (value) {
+        return value;
+      }
+    } catch (err) {
+      lastError = err;
+    }
+    await sleep(intervalMs);
+  }
+  throw lastError ?? new Error(message);
+}
 
 async function makeCdpClient(wsUrl) {
   const ws = new WebSocket(wsUrl);
@@ -81,7 +101,7 @@ describe(
     let extId;
     let runtimeErrors;
 
-    async function openPage(url) {
+    async function openPage(url, { waitForSelector = null } = {}) {
       const { targetId } = await browser.send("Target.createTarget", {
         url: "about:blank",
       });
@@ -117,10 +137,10 @@ describe(
         mobile: false,
       });
       await page.send("Page.navigate", { url });
-      await sleep(800);
 
-      return {
+      const tab = {
         page,
+        targetId,
         async evaluate(expression) {
           const res = await page.send("Runtime.evaluate", {
             expression,
@@ -140,6 +160,56 @@ describe(
           await browser.send("Target.closeTarget", { targetId });
         },
       };
+
+      await waitFor(
+        () =>
+          tab.evaluate(
+            `document.readyState === "complete" && location.href !== "about:blank"`
+          ),
+        { message: `Timed out loading ${url}` }
+      );
+
+      if (waitForSelector) {
+        await waitFor(
+          () =>
+            tab.evaluate(
+              `!!document.querySelector(${JSON.stringify(waitForSelector)})`
+            ),
+          { message: `Timed out waiting for selector ${waitForSelector} on ${url}` }
+        );
+      }
+
+      return tab;
+    }
+
+    async function clearExtensionStorage() {
+      const optTab = await openPage(
+        `chrome-extension://${extId}/options/options.html`
+      );
+      try {
+        await optTab.evaluate(`chrome.storage.local.clear()`);
+      } finally {
+        await optTab.close();
+      }
+    }
+
+    async function getServiceWorkerClient() {
+      const target = await waitFor(
+        async () => {
+          const list = await (
+            await fetch(`http://127.0.0.1:${debugPort}/json`)
+          ).json();
+          return (
+            list.find(
+              (t) =>
+                t.type === "service_worker" &&
+                t.url.startsWith(`chrome-extension://${extId}/`)
+            ) ?? null
+          );
+        },
+        { message: "Timed out waiting for extension service worker" }
+      );
+      return makeCdpClient(target.webSocketDebuggerUrl);
     }
 
     before(async () => {
@@ -203,7 +273,16 @@ describe(
       });
       extId = loadRes.id;
       assert.ok(extId, "Extension failed to load");
-      await sleep(500);
+      const sw = await getServiceWorkerClient();
+      sw.close();
+    });
+
+    beforeEach(() => {
+      runtimeErrors = [];
+    });
+
+    afterEach(() => {
+      assert.deepEqual(runtimeErrors, []);
     });
 
     after(async () => {
@@ -225,7 +304,9 @@ describe(
       ];
 
       for (const { file, minNodes } of cases) {
-        const tab = await openPage(`${baseUrl}/${file}`);
+        const tab = await openPage(`${baseUrl}/${file}`, {
+          waitForSelector: "[data-var-masterpiece]",
+        });
         try {
           const result = await tab.evaluate(`(() => {
             const host = document.querySelector("[data-var-masterpiece]");
@@ -263,7 +344,9 @@ describe(
     });
 
     it("safely renders HTML strings and decodes entities without double-escaping", async () => {
-      const tab4 = await openPage(`${baseUrl}/html-in-keys-and-values.html`);
+      const tab4 = await openPage(`${baseUrl}/html-in-keys-and-values.html`, {
+        waitForSelector: "[data-var-masterpiece]",
+      });
       try {
         const res = await tab4.evaluate(`(() => {
           const tree = document.querySelector("[data-var-masterpiece]")?.shadowRoot?.querySelector(".vd-tree");
@@ -280,7 +363,8 @@ describe(
       }
 
       const tab10 = await openPage(
-        `${baseUrl}/dashes-apostrophes-and-angle-bracket.html`
+        `${baseUrl}/dashes-apostrophes-and-angle-bracket.html`,
+        { waitForSelector: "[data-var-masterpiece]" }
       );
       try {
         const text = await tab10.evaluate(
@@ -294,7 +378,9 @@ describe(
     });
 
     it("maintains uniform nesting indentation and non-overlapping chevrons on nested-wp-query-object.html", async () => {
-      const tab = await openPage(`${baseUrl}/nested-wp-query-object.html`);
+      const tab = await openPage(`${baseUrl}/nested-wp-query-object.html`, {
+        waitForSelector: "[data-var-masterpiece]",
+      });
       try {
         const layout = await tab.evaluate(`(() => {
           const sr = document.querySelector("[data-var-masterpiece]")?.shadowRoot;
@@ -342,7 +428,9 @@ describe(
     });
 
     it("renders chevrons for empty arrays/objects without shifting layout on click", async () => {
-      const tab = await openPage(`${baseUrl}/all-types-and-references.html`);
+      const tab = await openPage(`${baseUrl}/all-types-and-references.html`, {
+        waitForSelector: "[data-var-masterpiece]",
+      });
       try {
         const res = await tab.evaluate(`(() => {
           const sr = document.querySelector("[data-var-masterpiece]")?.shadowRoot;
@@ -375,15 +463,21 @@ describe(
     });
 
     it("supports collapse/expand all, cascade toggle, fullscreen, and Escape/Close", async () => {
-      const tab = await openPage(`${baseUrl}/nested-wp-query-object.html`);
+      const tab = await openPage(`${baseUrl}/nested-wp-query-object.html`, {
+        waitForSelector: "[data-var-masterpiece]",
+      });
       try {
-        const res = await tab.evaluate(`(() => {
+        const res = await tab.evaluate(`(async () => {
           const sr = document.querySelector("[data-var-masterpiece]")?.shadowRoot;
           const tree = sr.querySelector(".vd-tree");
           const collapseBtn = sr.querySelector('[aria-label="Collapse all"]');
           const expandBtn = sr.querySelector('[aria-label="Expand all"]');
           const fullBtn = sr.querySelector('[aria-label="Toggle fullscreen"]');
           const modal = sr.querySelector(".modal");
+
+          await Promise.all(
+            modal.getAnimations({ subtree: false }).map((a) => a.finished.catch(() => {}))
+          );
 
           const initialLis = tree.querySelectorAll("li").length;
           const initialHeaderTop = sr.querySelector(".header").getBoundingClientRect().top;
@@ -443,68 +537,152 @@ describe(
     });
 
     it("saves options in options.html and applies custom colors to the modal", async () => {
-      const optTab = await openPage(
-        `chrome-extension://${extId}/options/options.html`
-      );
       try {
-        const saved = await optTab.evaluate(`(async () => {
-          const el = document.querySelector("var-masterpiece-options");
-          const sr = el?.shadowRoot;
-          const intInput = sr.querySelector("#intColor");
-          intInput.value = "rgb(1, 2, 3)";
-          intInput.dispatchEvent(new Event("input", { bubbles: true }));
-          sr.querySelector("button.save-btn").click();
-          await new Promise(r => setTimeout(r, 150));
-          const stored = await chrome.storage.local.get(["intColor"]);
-          return {
-            hasShadow: !!sr,
-            status: sr.querySelector(".saved-status")?.textContent?.trim(),
-            storedIntColor: stored.intColor,
-          };
-        })()`);
+        const optTab = await openPage(
+          `chrome-extension://${extId}/options/options.html`
+        );
+        try {
+          await waitFor(
+            () =>
+              optTab.evaluate(
+                `!!document.querySelector("var-masterpiece-options")?.shadowRoot?.querySelector("#intColor")`
+              ),
+            { message: "Timed out waiting for options form to load" }
+          );
 
-        assert.equal(saved.hasShadow, true);
-        assert.equal(saved.status, "Options saved!");
-        assert.equal(saved.storedIntColor, "rgb(1, 2, 3)");
-      } finally {
-        await optTab.close();
-      }
+          const saved = await optTab.evaluate(`(async () => {
+            const el = document.querySelector("var-masterpiece-options");
+            const sr = el?.shadowRoot;
+            const intInput = sr.querySelector("#intColor");
+            intInput.value = "rgb(1, 2, 3)";
+            intInput.dispatchEvent(new Event("input", { bubbles: true }));
+            sr.querySelector("button.save-btn").click();
+            return !!sr;
+          })()`);
 
-      const tab = await openPage(`${baseUrl}/multiple-dumps-with-resource.html`);
-      try {
-        const intColor = await tab.evaluate(`(() => {
-          const intEl = document.querySelector("[data-var-masterpiece]")?.shadowRoot?.querySelector(".int");
-          return intEl ? getComputedStyle(intEl).color : null;
-        })()`);
-        assert.equal(intColor, "rgb(1, 2, 3)");
+          assert.equal(saved, true);
+
+          const status = await waitFor(
+            () =>
+              optTab.evaluate(
+                `document.querySelector("var-masterpiece-options")?.shadowRoot?.querySelector(".saved-status")?.textContent?.trim() ?? ""`
+              ),
+            { message: "Timed out waiting for saved status" }
+          );
+          const storedIntColor = await optTab.evaluate(
+            `(async () => (await chrome.storage.local.get(["intColor"])).intColor)()`
+          );
+
+          assert.equal(status, "Options saved!");
+          assert.equal(storedIntColor, "rgb(1, 2, 3)");
+        } finally {
+          await optTab.close();
+        }
+
+        const tab = await openPage(
+          `${baseUrl}/multiple-dumps-with-resource.html`,
+          { waitForSelector: "[data-var-masterpiece]" }
+        );
+        try {
+          const intColor = await tab.evaluate(`(() => {
+            const intEl = document.querySelector("[data-var-masterpiece]")?.shadowRoot?.querySelector(".int");
+            return intEl ? getComputedStyle(intEl).color : null;
+          })()`);
+          assert.equal(intColor, "rgb(1, 2, 3)");
+        } finally {
+          await tab.close();
+        }
       } finally {
-        await tab.close();
+        await clearExtensionStorage();
       }
     });
 
     it('coerces legacy string "false" options to boolean false', async () => {
-      const optTab = await openPage(
-        `chrome-extension://${extId}/options/options.html`
-      );
       try {
-        const res = await optTab.evaluate(`(async () => {
-          await chrome.storage.local.set({ autorun: "false", cascade: "false" });
-          const response = await chrome.runtime.sendMessage({ action: "getAllOptions" });
-          const stored = await chrome.storage.local.get(["autorun", "cascade"]);
-          return { response, stored };
-        })()`);
+        const optTab = await openPage(
+          `chrome-extension://${extId}/options/options.html`
+        );
+        try {
+          const res = await optTab.evaluate(`(async () => {
+            await chrome.storage.local.set({ autorun: "false", cascade: "false" });
+            const response = await chrome.runtime.sendMessage({ action: "getAllOptions" });
+            const stored = await chrome.storage.local.get(["autorun", "cascade"]);
+            return { response, stored };
+          })()`);
 
-        assert.equal(res.response.autorun, false);
-        assert.equal(res.response.cascade, false);
-        assert.equal(res.stored.autorun, false);
-        assert.equal(res.stored.cascade, false);
+          assert.equal(res.response.autorun, false);
+          assert.equal(res.response.cascade, false);
+          assert.equal(res.stored.autorun, false);
+          assert.equal(res.stored.cascade, false);
+        } finally {
+          await optTab.close();
+        }
       } finally {
-        await optTab.close();
+        await clearExtensionStorage();
       }
     });
 
-    it("produced zero uncaught exceptions or console errors", () => {
-      assert.deepEqual(runtimeErrors, []);
+    it("shows unparsed fallback UI safely on /plain-invalid without executing XSS", async () => {
+      const tab = await openPage(`${baseUrl}/plain-invalid`);
+      const sw = await getServiceWorkerClient();
+      try {
+        // Autorun should not mount on HTML pages that don't start with a var_dump.
+        const mountedOnLoad = await tab.evaluate(
+          `!!document.querySelector("[data-var-masterpiece]")`
+        );
+        assert.equal(mountedOnLoad, false);
+
+        await tab.evaluate(`(() => {
+          window.__xss = false;
+          const range = document.createRange();
+          range.selectNodeContents(document.querySelector("#bad"));
+          const sel = window.getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+        })()`);
+
+        await sw.send("Runtime.enable");
+        await sw.send("Runtime.evaluate", {
+          expression: `(async () => {
+            const tabs = await chrome.tabs.query({});
+            await Promise.all(
+              tabs
+                .filter((t) => t.id !== undefined)
+                .map((t) =>
+                  chrome.tabs
+                    .sendMessage(t.id, { action: "displayVarDump" })
+                    .catch(() => {})
+                )
+            );
+          })()`,
+          awaitPromise: true,
+        });
+
+        await waitFor(
+          () => tab.evaluate(`!!document.querySelector("[data-var-masterpiece]")`),
+          { message: "Timed out waiting for fallback modal on /plain-invalid" }
+        );
+
+        const res = await tab.evaluate(`(() => {
+          const sr = document.querySelector("[data-var-masterpiece]")?.shadowRoot;
+          return {
+            failedMsg: sr?.querySelector(".failed-message")?.textContent?.trim() ?? "",
+            preText: sr?.querySelector("pre")?.textContent ?? "",
+            preImgCount: sr?.querySelectorAll("pre img").length ?? -1,
+            footerText: sr?.querySelector(".footer-label")?.textContent?.trim() ?? "",
+            xssRan: !!window.__xss,
+          };
+        })()`);
+
+        assert.match(res.failedMsg, /not able to parse/i);
+        assert.match(res.preText, /array\(broken\)/);
+        assert.equal(res.preImgCount, 0);
+        assert.equal(res.footerText, "Unparsed selection");
+        assert.equal(res.xssRan, false);
+      } finally {
+        sw.close();
+        await tab.close();
+      }
     });
   }
 );

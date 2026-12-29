@@ -31,7 +31,11 @@ export function getSelectionHtml() {
 
   const len = sel.rangeCount;
   if (len) {
-    const container = document.createElement("div");
+    // Use an inert document so cloning selected HTML (e.g. <img onerror=...>)
+    // cannot execute handlers or trigger network fetches.
+    const container = document.implementation
+      .createHTMLDocument("")
+      .createElement("div");
     for (let i = 0; i < len; ++i) {
       container.appendChild(sel.getRangeAt(i).cloneContents());
     }
@@ -48,10 +52,9 @@ export function getSelectionHtml() {
  * @returns {string}
  */
 export function removeBadChars(html) {
-  const arrayStart = html.indexOf("array");
-  const objectStart = html.indexOf("object");
+  const arrayStart = html.indexOf("array(");
+  const objectStart = html.indexOf("object(");
 
-  const arrayEnd = html.lastIndexOf("]");
   const objectEnd = html.lastIndexOf("}");
 
   let start = 0;
@@ -65,11 +68,7 @@ export function removeBadChars(html) {
     start = objectStart;
   }
 
-  if (arrayEnd > -1 && objectEnd > -1) {
-    end = Math.max(arrayEnd, objectEnd) + 1;
-  } else if (arrayEnd > -1) {
-    end = arrayEnd + 1;
-  } else if (objectEnd > -1) {
+  if (objectEnd > -1) {
     end = objectEnd + 1;
   }
 
@@ -86,17 +85,26 @@ export function findVarDump() {
     return null;
   }
 
-  const bodyHtml = document.body.innerHTML;
-  if (!bodyHtml) {
+  let firstNode = document.body.firstChild;
+  while (
+    firstNode &&
+    firstNode.nodeType === 3 &&
+    !firstNode.textContent.trim()
+  ) {
+    firstNode = firstNode.nextSibling;
+  }
+
+  if (!firstNode || firstNode.nodeType !== 3) {
     return null;
   }
 
-  const trimmed = bodyHtml.trim();
-  if (trimmed.startsWith("object") || trimmed.startsWith("array")) {
-    return trimmed;
+  const leading = firstNode.textContent.trimStart();
+  if (!leading.startsWith("object(") && !leading.startsWith("array(")) {
+    return null;
   }
 
-  return null;
+  const bodyHtml = document.body.innerHTML;
+  return bodyHtml ? bodyHtml.trim() : null;
 }
 
 export function parseVarDumpFromPage() {

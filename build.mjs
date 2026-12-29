@@ -7,6 +7,7 @@ const buildOptions = {
   entryPoints: {
     content: "src/content.js",
     options: "src/options.js",
+    serviceWorker: "src/serviceWorker.js",
   },
   outdir: "var_masterpiece_extension/dist",
   bundle: true,

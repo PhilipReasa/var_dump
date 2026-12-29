@@ -1,6 +1,6 @@
 export const ACTIONS = {
   getAllOptions: "getAllOptions",
-  displayVarDump: "displayVarDump", // Also referenced in serviceWorker.js
+  displayVarDump: "displayVarDump",
   openOptionsPage: "openOptionsPage",
 };
 
@@ -13,3 +13,13 @@ export const COLOR_FIELDS = [
   { key: "objectColor", cssKey: "object", label: "Object" },
   { key: "nullColor", cssKey: "null", label: "Null" },
 ];
+
+export function coerceOptionBoolean(val, defaultValue = true) {
+  if (val === undefined || val === null) {
+    return defaultValue;
+  }
+  if (val === "false") {
+    return false;
+  }
+  return val === "true" || !!val;
+}

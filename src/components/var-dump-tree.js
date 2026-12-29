@@ -128,13 +128,23 @@ export const TREE_STYLES = `
     text-transform: uppercase;
     padding: 1px 5px;
     border-radius: 4px;
-    border: 1px solid #e7e2d9;
-    background-color: #f7f5f0;
-    color: #78716c;
+    border: 1px solid var(--badge-border, #e7e2d9);
+    background-color: var(--badge-bg, #f7f5f0);
+    color: var(--badge-color, #78716c);
     line-height: 1.35;
     display: inline-block;
     vertical-align: 1px;
     margin-right: 3px;
+  }
+
+  .ref-badge {
+    font-weight: 700;
+    color: #9a3412;
+    margin-right: 3px;
+  }
+
+  .node-header > .ref-badge {
+    margin-right: -3px;
   }
 
   .meta {
@@ -153,12 +163,9 @@ export const TREE_STYLES = `
   .null {
     color: var(--vd-null, #b42318);
     font-weight: 600;
-  }
-
-  .null .type-badge {
-    color: #b42318;
-    background-color: #fef3f2;
-    border-color: #fecdca;
+    --badge-color: #b42318;
+    --badge-bg: #fef3f2;
+    --badge-border: #fecdca;
   }
 
   .recursion {
@@ -173,46 +180,34 @@ export const TREE_STYLES = `
   .bool {
     color: var(--vd-bool, #6d3b8a);
     font-weight: 600;
-  }
-
-  .bool .type-badge {
-    color: #6d3b8a;
-    background-color: #f6f1fa;
-    border-color: #e4d4f0;
+    --badge-color: #6d3b8a;
+    --badge-bg: #f6f1fa;
+    --badge-border: #e4d4f0;
   }
 
   .int {
     color: var(--vd-int, #22449b);
     font-weight: 500;
-  }
-
-  .int .type-badge {
-    color: #22449b;
-    background-color: #eef3fc;
-    border-color: #d3dff5;
+    --badge-color: #22449b;
+    --badge-bg: #eef3fc;
+    --badge-border: #d3dff5;
   }
 
   .float {
     color: var(--vd-float, #b8531b);
     font-weight: 500;
-  }
-
-  .float .type-badge {
-    color: #b8531b;
-    background-color: #fdf3ec;
-    border-color: #f5dcc9;
+    --badge-color: #b8531b;
+    --badge-bg: #fdf3ec;
+    --badge-border: #f5dcc9;
   }
 
   .string {
     color: var(--vd-string, #1b6b4d);
     white-space: pre-wrap;
     word-break: break-word;
-  }
-
-  .string .type-badge {
-    color: #1b6b4d;
-    background-color: #eef7f3;
-    border-color: #cbe5d9;
+    --badge-color: #1b6b4d;
+    --badge-bg: #eef7f3;
+    --badge-border: #cbe5d9;
   }
 
   .array {
@@ -221,22 +216,16 @@ export const TREE_STYLES = `
 
   .object {
     color: var(--vd-object, #44403c);
-  }
-
-  .object .type-badge {
-    color: #9a3412;
-    background-color: #fdf4ef;
-    border-color: #f2d8c9;
+    --badge-color: #9a3412;
+    --badge-bg: #fdf4ef;
+    --badge-border: #f2d8c9;
   }
 
   .resource {
     color: #7c4a1d;
-  }
-
-  .resource .type-badge {
-    color: #7c4a1d;
-    background-color: #f9f3eb;
-    border-color: #e8d9c5;
+    --badge-color: #7c4a1d;
+    --badge-bg: #f9f3eb;
+    --badge-border: #e8d9c5;
   }
 
   .node-header {
@@ -258,37 +247,41 @@ export function collectCollapsible(node, targetSet) {
 }
 
 function renderNodeHeader(node) {
+  const refBadge = node.reference
+    ? html`<span class="ref-badge" title="PHP reference">&amp;</span>`
+    : nothing;
+
   switch (node.type) {
     case "object": {
       const objectName =
         (node.className?.namespace ?? []).join("\\") +
         (node.className?.class ?? "");
       const propertyText = node.properties === 1 ? "property" : "properties";
-      return html`<span class="node-header"><span class="object-name">${objectName}</span><span class="object"><span class="type-badge">object</span><span class="meta">#${node.referenceId} · ${node.properties} ${propertyText}</span></span></span>`;
+      return html`<span class="node-header">${refBadge}<span class="object-name">${objectName}</span><span class="object"><span class="type-badge">object</span><span class="meta">#${node.referenceId} · ${node.properties} ${propertyText}</span></span></span>`;
     }
 
     case "array": {
       const elementText = node.count === 1 ? "element" : "elements";
-      return html`<span class="node-header"><span class="array"><span class="type-badge">array</span><span class="meta">${node.count} ${elementText}</span></span></span>`;
+      return html`<span class="node-header">${refBadge}<span class="array"><span class="type-badge">array</span><span class="meta">${node.count} ${elementText}</span></span></span>`;
     }
 
     case "integer":
-      return html`<span class="int"><span class="type-badge">int</span>${node.value}</span>`;
+      return html`<span class="int">${refBadge}<span class="type-badge">int</span>${node.value}</span>`;
 
     case "float":
-      return html`<span class="float"><span class="type-badge">float</span>${node.value}</span>`;
+      return html`<span class="float">${refBadge}<span class="type-badge">float</span>${node.value}</span>`;
 
     case "boolean":
-      return html`<span class="bool"><span class="type-badge">bool</span>${node.value}</span>`;
+      return html`<span class="bool">${refBadge}<span class="type-badge">bool</span>${node.value}</span>`;
 
     case "string":
-      return html`<span class="string"><span class="type-badge">str</span>"${decodeHtmlEntities(node.value)}"</span>`;
+      return html`<span class="string">${refBadge}<span class="type-badge">str</span>"${decodeHtmlEntities(node.value)}"</span>`;
 
     case "null":
-      return html`<span class="null"><span class="type-badge">null</span>NULL</span>`;
+      return html`<span class="null">${refBadge}<span class="type-badge">null</span>NULL</span>`;
 
     case "resource":
-      return html`<span class="resource"><span class="type-badge">res</span>${node.value}</span>`;
+      return html`<span class="resource">${refBadge}<span class="type-badge">res</span>${node.value}</span>`;
 
     case "recursion":
       return html`<span class="recursion">*${node.value}*</span>`;
