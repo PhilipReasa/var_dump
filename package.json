@@ -1,19 +1,28 @@
 {
   "name": "var_masterpiece",
-  "version": "1.6.9",
+  "version": "1.6.10",
+  "type": "module",
   "description": "Debugging tool for PHP var_dumps",
   "main": "index.js",
   "directories": {
     "doc": "docs"
   },
-  "dependencies": {},
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
   "devDependencies": {
-    "eslint": "^4.1.1",
-    "eslint-config-airbnb-base": "^11.2.0",
-    "eslint-plugin-import": "^2.6.1"
+    "@eslint/js": "^10.0.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch",
+    "lint": "eslint .",
+    "test:unit": "node --test tests/parsing.test.mjs",
+    "test:e2e": "node --test tests/extension.e2e.test.mjs",
+    "test": "npm run build && node --test tests/lint.test.mjs tests/parsing.test.mjs tests/extension.e2e.test.mjs"
   },
   "repository": {
     "type": "git",

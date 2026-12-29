@@ -1,0 +1,453 @@
+import { describe, it, before, after } from "node:test";
+import assert from "node:assert/strict";
+import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const EXT_DIR = path.join(ROOT, "var_masterpiece_extension");
+const TEST_PAGES_DIR = path.join(ROOT, "test_pages");
+
+const CHROME_CANDIDATES = [
+  process.env.CHROME_PATH,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+].filter(Boolean);
+
+const CHROME_PATH = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function makeCdpClient(wsUrl) {
+  const ws = new WebSocket(wsUrl);
+  let nextId = 1;
+  const listeners = [];
+
+  ws.addEventListener("message", (ev) => {
+    const msg = JSON.parse(ev.data);
+    for (const fn of [...listeners]) {
+      fn(msg);
+    }
+  });
+
+  await new Promise((resolve, reject) => {
+    ws.addEventListener("open", resolve, { once: true });
+    ws.addEventListener("error", reject, { once: true });
+  });
+
+  return {
+    ws,
+    onEvent(fn) {
+      listeners.push(fn);
+    },
+    send(method, params = {}) {
+      return new Promise((resolve, reject) => {
+        const id = nextId++;
+        const handler = (msg) => {
+          if (msg.id === id) {
+            const idx = listeners.indexOf(handler);
+            if (idx >= 0) listeners.splice(idx, 1);
+            if (msg.error) {
+              reject(new Error(`CDP ${method}: ${JSON.stringify(msg.error)}`));
+            } else {
+              resolve(msg.result);
+            }
+          }
+        };
+        listeners.push(handler);
+        ws.send(JSON.stringify({ id, method, params }));
+      });
+    },
+    close() {
+      ws.close();
+    },
+  };
+}
+
+describe(
+  "var_masterpiece extension (Chrome E2E)",
+  { skip: !CHROME_PATH ? "Chrome executable not found" : false },
+  () => {
+    let server;
+    let baseUrl;
+    let chrome;
+    let userDataDir;
+    let debugPort;
+    let browser;
+    let extId;
+    let runtimeErrors;
+
+    async function openPage(url) {
+      const { targetId } = await browser.send("Target.createTarget", {
+        url: "about:blank",
+      });
+      const list = await (
+        await fetch(`http://127.0.0.1:${debugPort}/json`)
+      ).json();
+      const target = list.find((t) => t.id === targetId);
+      const page = await makeCdpClient(target.webSocketDebuggerUrl);
+
+      page.onEvent((msg) => {
+        if (msg.method === "Runtime.exceptionThrown") {
+          runtimeErrors.push(
+            msg.params.exceptionDetails?.exception?.description ??
+              msg.params.exceptionDetails?.text
+          );
+        }
+        if (
+          msg.method === "Runtime.consoleAPICalled" &&
+          msg.params.type === "error"
+        ) {
+          runtimeErrors.push(
+            (msg.params.args ?? []).map((a) => a.value ?? a.description).join(" ")
+          );
+        }
+      });
+
+      await page.send("Runtime.enable");
+      await page.send("Page.enable");
+      await page.send("Emulation.setDeviceMetricsOverride", {
+        width: 1280,
+        height: 900,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await page.send("Page.navigate", { url });
+      await sleep(800);
+
+      return {
+        page,
+        async evaluate(expression) {
+          const res = await page.send("Runtime.evaluate", {
+            expression,
+            returnByValue: true,
+            awaitPromise: true,
+          });
+          if (res.exceptionDetails) {
+            throw new Error(
+              res.exceptionDetails.exception?.description ??
+                res.exceptionDetails.text
+            );
+          }
+          return res.result?.value;
+        },
+        async close() {
+          page.close();
+          await browser.send("Target.closeTarget", { targetId });
+        },
+      };
+    }
+
+    before(async () => {
+      runtimeErrors = [];
+
+      server = http.createServer((req, res) => {
+        const reqPath = (req.url ?? "/").split("?")[0].replace(/^\//, "");
+        if (reqPath === "plain-invalid") {
+          res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+          res.end(
+            `<html><body><p id="bad">array(broken) <img src=x onerror="window.__xss=1"></p></body></html>`
+          );
+          return;
+        }
+        const filePath = path.join(TEST_PAGES_DIR, reqPath);
+        if (fs.existsSync(filePath)) {
+          res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+          res.end(fs.readFileSync(filePath));
+          return;
+        }
+        res.writeHead(404);
+        res.end("not found");
+      });
+
+      await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+      baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+      userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "vm-e2e-"));
+      debugPort = 9300 + Math.floor(Math.random() * 500);
+
+      chrome = spawn(
+        CHROME_PATH,
+        [
+          `--user-data-dir=${userDataDir}`,
+          `--remote-debugging-port=${debugPort}`,
+          "--enable-unsafe-extension-debugging",
+          "--remote-allow-origins=*",
+          "--no-first-run",
+          "--no-default-browser-check",
+          "--headless=new",
+          "about:blank",
+        ],
+        { stdio: ["ignore", "pipe", "pipe"] }
+      );
+
+      let version;
+      for (let i = 0; i < 40; i++) {
+        try {
+          const r = await fetch(`http://127.0.0.1:${debugPort}/json/version`);
+          version = await r.json();
+          break;
+        } catch {
+          await sleep(150);
+        }
+      }
+      assert.ok(version?.webSocketDebuggerUrl, "Chrome DevTools failed to start");
+
+      browser = await makeCdpClient(version.webSocketDebuggerUrl);
+      const loadRes = await browser.send("Extensions.loadUnpacked", {
+        path: EXT_DIR,
+      });
+      extId = loadRes.id;
+      assert.ok(extId, "Extension failed to load");
+      await sleep(500);
+    });
+
+    after(async () => {
+      browser?.close();
+      chrome?.kill("SIGKILL");
+      server?.close();
+      await sleep(250);
+      if (userDataDir) {
+        fs.rmSync(userDataDir, { recursive: true, force: true });
+      }
+    });
+
+    it("autoruns and renders key fixtures cleanly inside Shadow DOM", async () => {
+      const cases = [
+        { file: "Test3.html", minNodes: 11 },
+        { file: "Test9.html", minNodes: 5 },
+        { file: "Test12.html", minNodes: 19 },
+        { file: "Test17.html", minNodes: 6 },
+      ];
+
+      for (const { file, minNodes } of cases) {
+        const tab = await openPage(`${baseUrl}/${file}`);
+        try {
+          const result = await tab.evaluate(`(() => {
+            const host = document.querySelector("[data-var-masterpiece]");
+            const sr = host?.shadowRoot;
+            const tree = sr?.querySelector(".vd-tree");
+            return {
+              hasHost: !!host,
+              hasShadowRoot: !!sr,
+              nodes: tree ? tree.querySelectorAll("li").length : 0,
+              whiteSpace: tree ? getComputedStyle(tree).whiteSpace : null,
+            };
+          })()`);
+
+          assert.equal(result.hasHost, true, `${file}: modal did not mount`);
+          assert.equal(result.hasShadowRoot, true, `${file}: missing shadowRoot`);
+          assert.ok(
+            result.nodes >= minNodes,
+            `${file}: expected >= ${minNodes} nodes, got ${result.nodes}`
+          );
+          assert.equal(
+            result.whiteSpace,
+            "normal",
+            `${file}: .vd-tree white-space must be normal to prevent template gaps`
+          );
+        } finally {
+          await tab.close();
+        }
+      }
+    });
+
+    it("safely renders HTML strings and decodes entities without double-escaping", async () => {
+      const tab4 = await openPage(`${baseUrl}/test4.html`);
+      try {
+        const res = await tab4.evaluate(`(() => {
+          const tree = document.querySelector("[data-var-masterpiece]")?.shadowRoot?.querySelector(".vd-tree");
+          return {
+            anchorCount: tree?.querySelectorAll("a").length ?? -1,
+            text: tree?.textContent ?? "",
+          };
+        })()`);
+        assert.equal(res.anchorCount, 0, "HTML inside var_dump must not inject <a> elements");
+        assert.match(res.text, /<a href="#">link<\/a>/);
+        assert.match(res.text, /<a href="#">key<\/a>/);
+      } finally {
+        await tab4.close();
+      }
+
+      const tab10 = await openPage(`${baseUrl}/Test10.html`);
+      try {
+        const text = await tab10.evaluate(
+          `document.querySelector("[data-var-masterpiece]")?.shadowRoot?.querySelector(".vd-tree")?.textContent ?? ""`
+        );
+        assert.match(text, /<--- I sure hope you see dashses over there/);
+        assert.doesNotMatch(text, /&lt;---/);
+      } finally {
+        await tab10.close();
+      }
+    });
+
+    it("maintains uniform nesting indentation and non-overlapping chevrons on Test6.html", async () => {
+      const tab = await openPage(`${baseUrl}/Test6.html`);
+      try {
+        const layout = await tab.evaluate(`(() => {
+          const sr = document.querySelector("[data-var-masterpiece]")?.shadowRoot;
+          const modal = sr.querySelector(".modal");
+          const topItems = Array.from(sr.querySelectorAll(".vd-tree > ul.root > li > ul > li"));
+          const queryLi = topItems.find(li => li.querySelector(".key")?.textContent === "query:");
+          const queryVarsLi = topItems.find(li => li.querySelector(".key")?.textContent === "query_vars:");
+
+          const queryChildUl = queryLi?.querySelector(":scope > ul");
+          const queryVarsChildUl = queryVarsLi?.querySelector(":scope > ul");
+
+          const queryKeyRect = queryLi?.querySelector(".key").getBoundingClientRect();
+          const queryBtnRect = queryLi?.querySelector(".toggle-btn").getBoundingClientRect();
+
+          return {
+            modalBg: getComputedStyle(modal).backgroundColor,
+            queryChildLeft: queryChildUl?.getBoundingClientRect().left ?? -1,
+            queryVarsChildLeft: queryVarsChildUl?.getBoundingClientRect().left ?? -2,
+            chevronRight: queryBtnRect?.right ?? 0,
+            keyLeft: queryKeyRect?.left ?? 0,
+          };
+        })()`);
+
+        assert.equal(layout.modalBg, "rgb(255, 255, 255)");
+        assert.equal(
+          Math.round(layout.queryChildLeft),
+          Math.round(layout.queryVarsChildLeft),
+          "Child lists under query: and query_vars: must align identically"
+        );
+        assert.ok(
+          layout.chevronRight <= layout.keyLeft,
+          `Toggle chevron (right=${layout.chevronRight}) overlaps key (left=${layout.keyLeft})`
+        );
+      } finally {
+        await tab.close();
+      }
+    });
+
+    it("supports collapse/expand all, cascade toggle, fullscreen, and Escape/Close", async () => {
+      const tab = await openPage(`${baseUrl}/Test6.html`);
+      try {
+        const res = await tab.evaluate(`(() => {
+          const sr = document.querySelector("[data-var-masterpiece]")?.shadowRoot;
+          const tree = sr.querySelector(".vd-tree");
+          const btns = Array.from(sr.querySelectorAll(".header-btn"));
+          const collapseBtn = btns.find(b => b.textContent.includes("Collapse All"));
+          const expandBtn = btns.find(b => b.textContent.includes("Expand All"));
+          const fullBtn = sr.querySelector('[aria-label="Toggle fullscreen"]');
+          const modal = sr.querySelector(".modal");
+
+          const initialLis = tree.querySelectorAll("li").length;
+
+          collapseBtn.click();
+          const collapsedLis = tree.querySelectorAll("li").length;
+
+          expandBtn.click();
+          const expandedLis = tree.querySelectorAll("li").length;
+
+          // Collapse just root toggle button (cascade defaults to true)
+          const rootBtn = tree.querySelector(".toggle-btn");
+          rootBtn.click();
+          const afterRootCollapse = tree.querySelectorAll("li").length;
+
+          // Re-expand root — nested children should remain collapsed because cascade=true
+          tree.querySelector(".toggle-btn").click();
+          const nestedStillCollapsed =
+            tree.querySelectorAll(".toggle-btn.closed").length > 0;
+
+          fullBtn.click();
+          const isFull = modal.classList.contains("full-screen");
+
+          // Escape key closes modal
+          window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+          const removedByEscape = !document.querySelector("[data-var-masterpiece]");
+
+          return {
+            initialLis,
+            collapsedLis,
+            expandedLis,
+            afterRootCollapse,
+            nestedStillCollapsed,
+            isFull,
+            removedByEscape,
+          };
+        })()`);
+
+        assert.ok(res.initialLis > 50);
+        assert.equal(res.collapsedLis, 1);
+        assert.equal(res.expandedLis, res.initialLis);
+        assert.equal(res.afterRootCollapse, 1);
+        assert.equal(res.nestedStillCollapsed, true);
+        assert.equal(res.isFull, true);
+        assert.equal(res.removedByEscape, true);
+      } finally {
+        await tab.close();
+      }
+    });
+
+    it("saves options in options.html and applies custom colors to the modal", async () => {
+      const optTab = await openPage(
+        `chrome-extension://${extId}/options/options.html`
+      );
+      try {
+        const saved = await optTab.evaluate(`(async () => {
+          const el = document.querySelector("var-masterpiece-options");
+          const sr = el?.shadowRoot;
+          const intInput = sr.querySelector("#intColor");
+          intInput.value = "rgb(1, 2, 3)";
+          intInput.dispatchEvent(new Event("input", { bubbles: true }));
+          sr.querySelector("button.save-btn").click();
+          await new Promise(r => setTimeout(r, 150));
+          const stored = await chrome.storage.local.get(["intColor"]);
+          return {
+            hasShadow: !!sr,
+            status: sr.querySelector(".saved-status")?.textContent?.trim(),
+            storedIntColor: stored.intColor,
+          };
+        })()`);
+
+        assert.equal(saved.hasShadow, true);
+        assert.equal(saved.status, "Options saved!");
+        assert.equal(saved.storedIntColor, "rgb(1, 2, 3)");
+      } finally {
+        await optTab.close();
+      }
+
+      const tab = await openPage(`${baseUrl}/Test17.html`);
+      try {
+        const intColor = await tab.evaluate(`(() => {
+          const intEl = document.querySelector("[data-var-masterpiece]")?.shadowRoot?.querySelector(".int");
+          return intEl ? getComputedStyle(intEl).color : null;
+        })()`);
+        assert.equal(intColor, "rgb(1, 2, 3)");
+      } finally {
+        await tab.close();
+      }
+    });
+
+    it('coerces legacy string "false" options to boolean false', async () => {
+      const optTab = await openPage(
+        `chrome-extension://${extId}/options/options.html`
+      );
+      try {
+        const res = await optTab.evaluate(`(async () => {
+          await chrome.storage.local.set({ autorun: "false", cascade: "false" });
+          const response = await chrome.runtime.sendMessage({ action: "getAllOptions" });
+          const stored = await chrome.storage.local.get(["autorun", "cascade"]);
+          return { response, stored };
+        })()`);
+
+        assert.equal(res.response.autorun, false);
+        assert.equal(res.response.cascade, false);
+        assert.equal(res.stored.autorun, false);
+        assert.equal(res.stored.cascade, false);
+      } finally {
+        await optTab.close();
+      }
+    });
+
+    it("produced zero uncaught exceptions or console errors", () => {
+      assert.deepEqual(runtimeErrors, []);
+    });
+  }
+);

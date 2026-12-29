@@ -17,8 +17,13 @@ chrome.contextMenus.removeAll(() => {
 });
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId === CONTEXT_MENU_ID) {
-    chrome.tabs.sendMessage(tab.id, { action: ACTION_DISPLAY_VAR_DUMP });
+  if (info.menuItemId === CONTEXT_MENU_ID && tab?.id !== undefined) {
+    chrome.tabs
+      .sendMessage(tab.id, { action: ACTION_DISPLAY_VAR_DUMP })
+      .catch(() => {
+        // Content script is not available in this tab (e.g. chrome:// pages,
+        // file:// URLs without file access, or tabs opened before reload).
+      });
   }
 });
 
@@ -29,6 +34,15 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
  * Example use: chrome.extension.sendRequest({action: "getAllOptions"}
  */
 chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
+  if (request.action === ACTION_OPEN_OPTIONS_PAGE) {
+    chrome.runtime.openOptionsPage();
+    return false;
+  }
+
+  if (request.action !== ACTION_GET_ALL_OPTIONS) {
+    return false;
+  }
+
   (async () => {
     function getRawValueFromLocalStorage(keyName) {
       return new Promise((resolve, _reject) => {
@@ -61,39 +75,36 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
 
     async function coerceToBoolean(keyName, val) {
       const coercedVal =
-        val === undefined || val === null || val === "true" || !!val;
+        val === undefined || val === null
+          ? true
+          : val === "false"
+            ? false
+            : val === "true" || !!val;
 
       return new Promise((resolve, _reject) => {
-        chrome.storage.local.set({ [keyName]: coercedVal }, (newData) => {
+        chrome.storage.local.set({ [keyName]: coercedVal }, () => {
           return resolve(coercedVal);
         });
       });
     }
 
-    switch (request.action) {
-      case ACTION_GET_ALL_OPTIONS:
-        const colors = await getColors();
+    const colors = await getColors();
 
-        const autoRunConfig = await coerceToBoolean(
-          "autorun",
-          await getRawValueFromLocalStorage("autorun")
-        );
+    const autoRunConfig = await coerceToBoolean(
+      "autorun",
+      await getRawValueFromLocalStorage("autorun")
+    );
 
-        const cascadeConfig = await coerceToBoolean(
-          "cascade",
-          await getRawValueFromLocalStorage("cascade")
-        );
+    const cascadeConfig = await coerceToBoolean(
+      "cascade",
+      await getRawValueFromLocalStorage("cascade")
+    );
 
-        sendResponse({
-          colors: colors,
-          autorun: autoRunConfig,
-          cascade: cascadeConfig,
-        });
-        break;
-      case ACTION_OPEN_OPTIONS_PAGE:
-        chrome.runtime.openOptionsPage();
-        break;
-    }
+    sendResponse({
+      colors: colors,
+      autorun: autoRunConfig,
+      cascade: cascadeConfig,
+    });
   })();
 
   return true;

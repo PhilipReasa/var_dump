@@ -21,16 +21,9 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "css": ["css/var_dump.css"],
       "js": [
-        "vendor/jquery/jquery.js",
-        "core/content_scripts/constants.js",
         "core/content_scripts/var_dump_grammar.js",
-        "core/content_scripts/varDumpParsingTools.js",
-        "core/content_scripts/varDumpDisplayGenerationTools.js",
-        "core/content_scripts/varDumpListenerTools.js",
-        "core/content_scripts/varDumpModalTools.js",
-        "core/content_scripts/varDump.js"
+        "dist/content.js"
       ]
     }
   ],
