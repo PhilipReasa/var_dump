@@ -326,17 +326,18 @@ describe(
           document.querySelector("#showVarDump").click();
           const root = document.querySelector("[data-var-masterpiece]").shadowRoot;
           const tree = root.querySelector(".vd-tree");
+          const title = "Ruby at Dusk";
           const text = tree.textContent;
           root.querySelector('[aria-label="Collapse all"]').click();
-          const collapsed = !tree.textContent.includes("Expandable tree");
+          const collapsed = !tree.textContent.includes(title);
           root.querySelector('[aria-label="Expand all"]').click();
-          const expanded = tree.textContent.includes("Expandable tree");
+          const expanded = tree.textContent.includes(title);
           const hasSettings = !!root.querySelector('[aria-label="Settings"]');
           root.querySelector('.close-btn').click();
           return { text, collapsed, expanded, hasSettings,
             closed: !document.querySelector("[data-var-masterpiece]") };
         })()`);
-        assert.match(result.text, /Expandable tree/);
+        assert.match(result.text, /Ruby at Dusk/);
         assert.equal(result.collapsed, true);
         assert.equal(result.expanded, true);
         assert.equal(result.hasSettings, false);

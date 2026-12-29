@@ -27,21 +27,32 @@
 
       <section aria-labelledby="example-title">
         <h2 id="example-title">Try it without installing</h2>
-        <p>This demo uses the same parser and viewer as the extension.</p>
-        <pre id="example">array(3) {
-  ["project"]=&gt;
-  string(15) "var_masterpiece"
-  ["features"]=&gt;
+        <pre id="example">object(Gallery)#1 (3) {
+  ["name"]=&gt;
+  string(8) "Red Room"
+  ["paintings"]=&gt;
   array(2) {
-    [0]=&gt;
-    string(15) "Expandable tree"
-    [1]=&gt;
-    string(17) "Type highlighting"
+    ["featured"]=&gt;
+    object(Painting)#2 (3) {
+      ["title"]=&gt;
+      string(12) "Ruby at Dusk"
+      ["width_cm"]=&gt;
+      float(42.5)
+      ["on_display"]=&gt;
+      bool(true)
+    }
+    ["on_loan"]=&gt;
+    object(Painting)#3 (2) {
+      ["title"]=&gt;
+      string(13) "Study in Blue"
+      ["return_date"]=&gt;
+      NULL
+    }
   }
-  ["enabled"]=&gt;
-  bool(true)
+  ["visitors_today"]=&gt;
+  int(128)
 }</pre>
-        <button id="showVarDump" type="button" disabled>Open interactive viewer</button>
+        <button id="showVarDump" type="button" disabled>Try the demo</button>
         <noscript><p>Enable JavaScript to try the interactive viewer.</p></noscript>
       </section>
     </main>
