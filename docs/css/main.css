@@ -51,6 +51,8 @@ section h2 {
 }
 
 pre {
+  box-sizing: border-box;
+  max-height: min(18rem, 32vh);
   overflow: auto;
   background: #f5f3ef;
   border-radius: 0.5rem;
