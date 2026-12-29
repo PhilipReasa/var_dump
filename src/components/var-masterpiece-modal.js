@@ -1,43 +1,108 @@
 import { html, render } from "lit";
 import { ACTIONS } from "../constants.js";
 import {
+  iconBrandMark,
+  iconCollapseAll,
+  iconExpandAll,
+  iconMaximize,
+  iconMinimize,
+  iconSettings,
+  iconClose,
+} from "./icons.js";
+import {
   TREE_STYLES,
   collectCollapsible,
   renderVarDumpTree,
 } from "./var-dump-tree.js";
 
-const iconUrl = (name) => chrome.runtime.getURL(`images/${name}`);
-
 const MODAL_STYLES = `
   :host {
     all: initial;
-    font-family: monospace;
-    color: #000;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      Helvetica, Arial, sans-serif;
+    color: #1c1917;
+  }
+
+  @keyframes vm-backdrop-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes vm-modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 36px 36px;
+    background-color: rgba(28, 25, 23, 0.42);
+    backdrop-filter: blur(4px);
+    box-sizing: border-box;
+    animation: vm-backdrop-in 160ms ease-out;
+  }
+
+  .backdrop.full-screen {
+    padding: 0;
+    background-color: transparent;
+    backdrop-filter: none;
   }
 
   .modal {
-    position: fixed;
-    top: 10%;
-    left: 10%;
-    width: 80%;
-    max-height: 80%;
+    position: relative;
+    width: min(1060px, 100%);
+    max-height: 100%;
     display: flex;
     flex-direction: column;
     background-color: #fff;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-    border-radius: 4px;
+    border: 1px solid #e5e0d7;
+    border-radius: 14px;
+    box-shadow:
+      0 32px 72px -16px rgba(28, 25, 23, 0.34),
+      0 10px 24px -8px rgba(28, 25, 23, 0.12),
+      0 0 0 1px rgba(255, 255, 255, 0.6) inset;
     box-sizing: border-box;
-    z-index: 2147483647;
     overflow: hidden;
+    animation: vm-modal-in 210ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .modal::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    background: linear-gradient(90deg, #b83214 0%, #d95f32 55%, #b83214 100%);
+    pointer-events: none;
+    z-index: 2;
   }
 
   .modal.full-screen {
-    top: 0;
-    left: 0;
     width: 100%;
     height: 100%;
     max-height: 100%;
+    border: none;
     border-radius: 0;
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .backdrop,
+    .modal {
+      animation: none;
+    }
   }
 
   .header {
@@ -45,78 +110,238 @@ const MODAL_STYLES = `
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background-color: #bc2d09;
-    color: #fff;
-    padding: 0 20px;
-    height: 40px;
+    gap: 12px;
+    background-color: #faf9f6;
+    border-bottom: 1px solid #e9e4db;
+    color: #44403c;
+    padding: 2px 14px 0 18px;
+    height: 52px;
     box-sizing: border-box;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
       Helvetica, Arial, sans-serif;
-    font-size: 14px;
+    font-size: 12.5px;
   }
 
   .header-group {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 6px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-right: 10px;
+    color: #1c1917;
+    user-select: none;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .wordmark {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-size: 15.5px;
+    letter-spacing: -0.015em;
+    color: #1c1917;
+    line-height: 1;
+  }
+
+  .wordmark-var {
+    font-weight: 700;
+  }
+
+  .wordmark-masterpiece {
+    font-style: italic;
+    font-weight: 400;
+    color: #b83214;
+  }
+
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 2px;
+    border-radius: 8px;
+    background-color: #f1ede4;
+    border: 1px solid #e5dfd3;
+    box-sizing: border-box;
+  }
+
+  .segmented-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #57534e;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease,
+      box-shadow 0.14s ease;
+  }
+
+  .segmented-btn:hover {
+    background-color: #fff;
+    color: #1c1917;
+    box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
+  }
+
+  .segmented-btn:focus-visible {
+    outline: 2px solid #b83214;
+    outline-offset: 1px;
+  }
+
+  .segmented-divider {
+    width: 1px;
+    height: 14px;
+    background-color: #dcd5c7;
+    margin: 0 1px;
+  }
+
+  .divider {
+    width: 1px;
+    height: 18px;
+    background-color: #e2dcd1;
+    margin: 0 4px;
   }
 
   .header-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 6px;
-    border: none;
-    border-radius: 3px;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 7px;
     background: transparent;
-    color: #fff;
+    color: #57534e;
     font: inherit;
+    font-weight: 500;
     cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease,
+      border-color 0.14s ease;
+  }
+
+  .header-btn.icon-only {
+    width: 30px;
+    padding: 0;
   }
 
   .header-btn:hover {
-    background-color: rgba(255, 255, 255, 0.15);
+    background-color: #efebe3;
+    border-color: #e5dfd3;
+    color: #1c1917;
+  }
+
+  .header-btn.close-btn:hover {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    color: #b42318;
+  }
+
+  .header-btn:focus-visible {
+    outline: 2px solid #b83214;
+    outline-offset: 1px;
   }
 
   .icon {
     width: 15px;
     height: 15px;
     display: block;
-  }
-
-  .rotate180 {
-    transform: rotate(180deg);
+    flex-shrink: 0;
   }
 
   .body {
     flex: 1;
     overflow: auto;
-    padding: 28px 36px 28px 48px;
+    padding: 24px 28px 28px 42px;
+    scrollbar-width: thin;
+    scrollbar-color: #d6d0c4 transparent;
+  }
+
+  .body::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .body::-webkit-scrollbar-thumb {
+    background-color: #d6d0c4;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  .body::-webkit-scrollbar-thumb:hover {
+    background-color: #a8a29e;
+  }
+
+  .footer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 32px;
+    background-color: #faf9f6;
+    border-top: 1px solid #efebe3;
+    font-size: 11px;
+    color: #78716c;
+    letter-spacing: 0.01em;
+  }
+
+  .kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background-color: #fff;
+    border: 1px solid #dcd6ca;
+    color: #57534e;
+    margin-right: 4px;
   }
 
   .failed-message {
-    padding: 10px 14px;
+    padding: 13px 16px;
     margin-bottom: 16px;
-    background-color: #bc2d09;
-    border-radius: 3px;
-    color: #fff;
+    background-color: #fef3f2;
+    border: 1px solid #fecdca;
+    border-radius: 8px;
+    color: #912018;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
       Helvetica, Arial, sans-serif;
-    font-size: 14px;
-    line-height: 1.4;
+    font-size: 13px;
+    line-height: 1.5;
   }
 
   .failed-message a {
-    color: #fff;
+    color: #912018;
+    font-weight: 600;
     text-decoration: underline;
   }
 
   pre {
     margin: 0;
+    padding: 16px;
+    background-color: #faf9f6;
+    border: 1px solid #e9e4db;
+    border-radius: 8px;
     white-space: pre-wrap;
     word-break: break-word;
-    font-family: monospace;
-    font-size: 14px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #44403c;
   }
 
   ${TREE_STYLES}
@@ -145,18 +370,28 @@ function colorStyleString(colors) {
  * `customElements.define`, which is unavailable in Chrome MV3 content script
  * isolated worlds).
  */
+function formatDuration(ms) {
+  if (ms < 10) {
+    return `${ms.toFixed(1)}ms`;
+  }
+  return `${Math.round(ms)}ms`;
+}
+
 export function mountVarMasterpieceModal({
   dumps = null,
   rawSelection = "",
+  parseMs = 0,
   colors = {},
   cascade = false,
 }) {
+  const renderStart = performance.now();
   const host = document.createElement("div");
   host.setAttribute("data-var-masterpiece", "");
   const shadow = host.attachShadow({ mode: "open" });
 
   let fullScreen = false;
   let collapsed = new Set();
+  let totalMs = parseMs;
 
   const cleanup = () => {
     window.removeEventListener("keydown", onKeyDown);
@@ -165,6 +400,12 @@ export function mountVarMasterpieceModal({
 
   const onKeyDown = (event) => {
     if (event.key === "Escape") {
+      cleanup();
+    }
+  };
+
+  const onBackdropClick = (event) => {
+    if (event.target === event.currentTarget) {
       cleanup();
     }
   };
@@ -213,100 +454,122 @@ export function mountVarMasterpieceModal({
 
   const draw = () => {
     const hasDumps = Array.isArray(dumps);
+    const dumpCount = hasDumps ? dumps.length : 0;
+    const footerLabel = hasDumps
+      ? `${dumpCount > 1 ? `${dumpCount} var_dumps` : "var_dump"} made into a masterpiece in ${formatDuration(totalMs)}`
+      : "Unparsed selection";
 
     render(
       html`
         <style>${MODAL_STYLES}</style>
         <div
-          class="modal ${fullScreen ? "full-screen" : ""}"
-          style=${colorStyleString(colors)}
-          role="dialog"
-          aria-label="var_masterpiece viewer"
+          class="backdrop ${fullScreen ? "full-screen" : ""}"
+          @click=${onBackdropClick}
         >
-          <div class="header">
-            <div class="header-group">
-              ${hasDumps
-                ? html`
-                    <button
-                      type="button"
-                      class="header-btn"
-                      @click=${expandAll}
-                    >
-                      <img
-                        class="icon"
-                        src=${iconUrl("chevron-sign-down.svg")}
-                        alt=""
-                      />
-                      Expand All
-                    </button>
-                    <button
-                      type="button"
-                      class="header-btn"
-                      @click=${collapseAll}
-                    >
-                      <img
-                        class="icon rotate180"
-                        src=${iconUrl("chevron-sign-down.svg")}
-                        alt=""
-                      />
-                      Collapse All
-                    </button>
-                  `
-                : ""}
+          <div
+            class="modal ${fullScreen ? "full-screen" : ""}"
+            style=${colorStyleString(colors)}
+            role="dialog"
+            aria-label="var_masterpiece viewer"
+          >
+            <div class="header">
+              <div class="header-group">
+                <span class="brand">
+                  ${iconBrandMark()}
+                  <span class="wordmark"
+                    ><span class="wordmark-var">var_</span
+                    ><span class="wordmark-masterpiece">masterpiece</span></span
+                  >
+                </span>
+              </div>
+
+              <div class="header-group">
+                ${hasDumps
+                  ? html`
+                      <div
+                        class="segmented"
+                        role="group"
+                        aria-label="Tree expansion"
+                      >
+                        <button
+                          type="button"
+                          class="segmented-btn"
+                          title="Expand all"
+                          aria-label="Expand all"
+                          @click=${expandAll}
+                        >
+                          ${iconExpandAll()}
+                        </button>
+                        <span
+                          class="segmented-divider"
+                          aria-hidden="true"
+                        ></span>
+                        <button
+                          type="button"
+                          class="segmented-btn"
+                          title="Collapse all"
+                          aria-label="Collapse all"
+                          @click=${collapseAll}
+                        >
+                          ${iconCollapseAll()}
+                        </button>
+                      </div>
+                      <span class="divider" aria-hidden="true"></span>
+                      <button
+                        type="button"
+                        class="header-btn icon-only"
+                        title=${fullScreen ? "Exit fullscreen" : "Fullscreen"}
+                        aria-label="Toggle fullscreen"
+                        @click=${toggleFullScreen}
+                      >
+                        ${fullScreen ? iconMinimize() : iconMaximize()}
+                      </button>
+                      <button
+                        type="button"
+                        class="header-btn icon-only"
+                        title="Settings"
+                        aria-label="Settings"
+                        @click=${openOptions}
+                      >
+                        ${iconSettings()}
+                      </button>
+                    `
+                  : ""}
+                <button
+                  type="button"
+                  class="header-btn icon-only close-btn"
+                  title="Close (Esc)"
+                  aria-label="Close"
+                  @click=${cleanup}
+                >
+                  ${iconClose()}
+                </button>
+              </div>
             </div>
 
-            <div class="header-group">
+            <div class="body">
               ${hasDumps
-                ? html`
-                    <button
-                      type="button"
-                      class="header-btn"
-                      title="Toggle fullscreen"
-                      aria-label="Toggle fullscreen"
-                      @click=${toggleFullScreen}
-                    >
-                      <img class="icon" src=${iconUrl("expand.svg")} alt="" />
-                    </button>
-                    <button
-                      type="button"
-                      class="header-btn"
-                      title="Settings"
-                      aria-label="Settings"
-                      @click=${openOptions}
-                    >
-                      <img class="icon" src=${iconUrl("gear.svg")} alt="" />
-                    </button>
-                  `
-                : ""}
-              <button
-                type="button"
-                class="header-btn"
-                title="Close"
-                aria-label="Close"
-                @click=${cleanup}
-              >
-                <img class="icon" src=${iconUrl("close.svg")} alt="" />
-              </button>
+                ? renderVarDumpTree(dumps, collapsed, toggleNode)
+                : html`
+                    <div class="failed-message">
+                      We were not able to parse this var_dump. If this is a
+                      valid var_dump, please
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href="https://github.com/PhilipReasa/var_dump/issues"
+                        >notify us</a
+                      >
+                      so we can get this fixed!
+                    </div>
+                    <pre>${rawSelection}</pre>
+                  `}
             </div>
-          </div>
 
-          <div class="body">
-            ${hasDumps
-              ? renderVarDumpTree(dumps, collapsed, toggleNode)
-              : html`
-                  <div class="failed-message">
-                    We were not able to parse this var_dump. If this is a valid
-                    var_dump, please
-                    <a
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      href="https://github.com/PhilipReasa/var_dump/issues"
-                      >notify us</a
-                    >
-                    so we can get this fixed!
-                  </div>
-                  <pre>${rawSelection}</pre>
-                `}
+            <div class="footer">
+              <span>${footerLabel}</span>
+              <span><span class="kbd">Esc</span>to close</span>
+            </div>
           </div>
         </div>
       `,
@@ -317,6 +580,8 @@ export function mountVarMasterpieceModal({
   window.addEventListener("keydown", onKeyDown);
   draw();
   document.body.appendChild(host);
+  totalMs = parseMs + (performance.now() - renderStart);
+  draw();
 
   return { close: cleanup, host };
 }

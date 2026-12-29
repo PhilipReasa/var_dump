@@ -236,6 +236,7 @@ describe(
               hasShadowRoot: !!sr,
               nodes: tree ? tree.querySelectorAll("li").length : 0,
               whiteSpace: tree ? getComputedStyle(tree).whiteSpace : null,
+              footerText: sr?.querySelector(".footer span")?.textContent?.trim() ?? "",
             };
           })()`);
 
@@ -249,6 +250,11 @@ describe(
             result.whiteSpace,
             "normal",
             `${file}: .vd-tree white-space must be normal to prevent template gaps`
+          );
+          assert.match(
+            result.footerText,
+            /^(var_dump|\d+ var_dumps) made into a masterpiece in \d+(\.\d+)?ms$/,
+            `${file}: unexpected footer text "${result.footerText}"`
           );
         } finally {
           await tab.close();
@@ -303,11 +309,15 @@ describe(
           const queryKeyRect = queryLi?.querySelector(".key").getBoundingClientRect();
           const queryBtnRect = queryLi?.querySelector(".toggle-btn").getBoundingClientRect();
 
+          const parentUlLeft = queryLi?.parentElement?.getBoundingClientRect().left ?? 0;
+
           return {
             modalBg: getComputedStyle(modal).backgroundColor,
             queryChildLeft: queryChildUl?.getBoundingClientRect().left ?? -1,
             queryVarsChildLeft: queryVarsChildUl?.getBoundingClientRect().left ?? -2,
+            chevronLeft: queryBtnRect?.left ?? 0,
             chevronRight: queryBtnRect?.right ?? 0,
+            parentUlLeft,
             keyLeft: queryKeyRect?.left ?? 0,
           };
         })()`);
@@ -319,9 +329,46 @@ describe(
           "Child lists under query: and query_vars: must align identically"
         );
         assert.ok(
+          layout.chevronLeft > layout.parentUlLeft + 1,
+          `Toggle chevron (left=${layout.chevronLeft}) overlaps guide line (left=${layout.parentUlLeft})`
+        );
+        assert.ok(
           layout.chevronRight <= layout.keyLeft,
           `Toggle chevron (right=${layout.chevronRight}) overlaps key (left=${layout.keyLeft})`
         );
+      } finally {
+        await tab.close();
+      }
+    });
+
+    it("renders chevrons for empty arrays/objects without shifting layout on click", async () => {
+      const tab = await openPage(`${baseUrl}/all-types-and-references.html`);
+      try {
+        const res = await tab.evaluate(`(() => {
+          const sr = document.querySelector("[data-var-masterpiece]")?.shadowRoot;
+          const items = Array.from(sr.querySelectorAll(".vd-tree li"));
+          const emptyNames = ["normalArray:", "normalObject:", "array:", "arrayReference:", "object:", "objectReference:"];
+          const missingChevrons = emptyNames.filter((name) => {
+            const li = items.find((el) => el.querySelector(".key")?.textContent === name);
+            return !li?.querySelector(":scope > .toggle-btn");
+          });
+          const emptyWithUl = emptyNames.filter((name) => {
+            const li = items.find((el) => el.querySelector(".key")?.textContent === name);
+            return !!li?.querySelector(":scope > ul");
+          });
+
+          const normalArrayLi = items.find((el) => el.querySelector(".key")?.textContent === "normalArray:");
+          const nextLi = normalArrayLi.nextElementSibling;
+          const topBefore = nextLi.getBoundingClientRect().top;
+          normalArrayLi.querySelector(":scope > .toggle-btn").click();
+          const topAfter = nextLi.getBoundingClientRect().top;
+
+          return { missingChevrons, emptyWithUl, topBefore, topAfter };
+        })()`);
+
+        assert.deepEqual(res.missingChevrons, []);
+        assert.deepEqual(res.emptyWithUl, []);
+        assert.equal(res.topAfter, res.topBefore);
       } finally {
         await tab.close();
       }
@@ -333,16 +380,17 @@ describe(
         const res = await tab.evaluate(`(() => {
           const sr = document.querySelector("[data-var-masterpiece]")?.shadowRoot;
           const tree = sr.querySelector(".vd-tree");
-          const btns = Array.from(sr.querySelectorAll(".header-btn"));
-          const collapseBtn = btns.find(b => b.textContent.includes("Collapse All"));
-          const expandBtn = btns.find(b => b.textContent.includes("Expand All"));
+          const collapseBtn = sr.querySelector('[aria-label="Collapse all"]');
+          const expandBtn = sr.querySelector('[aria-label="Expand all"]');
           const fullBtn = sr.querySelector('[aria-label="Toggle fullscreen"]');
           const modal = sr.querySelector(".modal");
 
           const initialLis = tree.querySelectorAll("li").length;
+          const initialHeaderTop = sr.querySelector(".header").getBoundingClientRect().top;
 
           collapseBtn.click();
           const collapsedLis = tree.querySelectorAll("li").length;
+          const collapsedHeaderTop = sr.querySelector(".header").getBoundingClientRect().top;
 
           expandBtn.click();
           const expandedLis = tree.querySelectorAll("li").length;
@@ -368,6 +416,8 @@ describe(
             initialLis,
             collapsedLis,
             expandedLis,
+            initialHeaderTop,
+            collapsedHeaderTop,
             afterRootCollapse,
             nestedStillCollapsed,
             isFull,
@@ -378,6 +428,11 @@ describe(
         assert.ok(res.initialLis > 50);
         assert.equal(res.collapsedLis, 1);
         assert.equal(res.expandedLis, res.initialLis);
+        assert.equal(
+          Math.round(res.collapsedHeaderTop),
+          Math.round(res.initialHeaderTop),
+          "Header top offset must stay fixed when collapsing a tall dump"
+        );
         assert.equal(res.afterRootCollapse, 1);
         assert.equal(res.nestedStillCollapsed, true);
         assert.equal(res.isFull, true);

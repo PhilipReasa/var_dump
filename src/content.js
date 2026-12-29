@@ -12,10 +12,11 @@ let currentOptions = {
   cascade: false,
 };
 
-function showModal(dumps, rawSelection = "") {
+function showModal(dumps, rawSelection = "", parseMs = 0) {
   mountVarMasterpieceModal({
     dumps,
     rawSelection,
+    parseMs,
     colors: currentOptions.colors ?? {},
     cascade:
       currentOptions.cascade === true || currentOptions.cascade === "true",
@@ -23,18 +24,22 @@ function showModal(dumps, rawSelection = "") {
 }
 
 function autoRun() {
+  const start = performance.now();
   const varDumpArray = parseVarDumpFromPage();
+  const parseMs = performance.now() - start;
   if (Array.isArray(varDumpArray)) {
-    showModal(varDumpArray);
+    showModal(varDumpArray, "", parseMs);
   }
 }
 
 function runFromSelection() {
+  const start = performance.now();
   const varDumpArray = parseVarDumpFromSelection();
+  const parseMs = performance.now() - start;
   if (Array.isArray(varDumpArray)) {
-    showModal(varDumpArray);
+    showModal(varDumpArray, "", parseMs);
   } else {
-    showModal(null, getRawSelection());
+    showModal(null, getRawSelection(), parseMs);
   }
 }
 

@@ -1,23 +1,259 @@
-(()=>{var k={getAllOptions:"getAllOptions",displayVarDump:"displayVarDump",openOptionsPage:"openOptionsPage"};function oe(s){if(!s)return null;try{let e=s.trim();return globalThis.varDumpParser.parse(e)}catch{return null}}function ne(){let s="",e=window.getSelection();if(!e)return s;let t=e.rangeCount;if(t){let r=document.createElement("div");for(let i=0;i<t;++i)r.appendChild(e.getRangeAt(i).cloneContents());s=r.innerHTML}return s}function ae(s){let e=s.indexOf("array"),t=s.indexOf("object"),r=s.lastIndexOf("]"),i=s.lastIndexOf("}"),o=0,n=s.length;return e>-1&&t>-1?o=Math.min(e,t):e>-1?o=e:t>-1&&(o=t),r>-1&&i>-1?n=Math.max(r,i)+1:r>-1?n=r+1:i>-1&&(n=i+1),s.slice(o,n)}function He(){if(!document.body)return null;let s=document.body.innerHTML;if(!s)return null;let e=s.trim();return e.startsWith("object")||e.startsWith("array")?e:null}function le(){return oe(He())}function ce(){return oe(ae(ne()))}function he(){return ae(ne())}var j=globalThis,I=j.ShadowRoot&&(j.ShadyCSS===void 0||j.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,de=Symbol(),pe=new WeakMap,L=class{constructor(e,t,r){if(this._$cssResult$=!0,r!==de)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o,t=this.t;if(I&&e===void 0){let r=t!==void 0&&t.length===1;r&&(e=pe.get(t)),e===void 0&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),r&&pe.set(t,e))}return e}toString(){return this.cssText}},ue=s=>new L(typeof s=="string"?s:s+"",void 0,de);var fe=(s,e)=>{if(I)s.adoptedStyleSheets=e.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(let t of e){let r=document.createElement("style"),i=j.litNonce;i!==void 0&&r.setAttribute("nonce",i),r.textContent=t.cssText,s.appendChild(r)}},W=I?s=>s:s=>s instanceof CSSStyleSheet?(e=>{let t="";for(let r of e.cssRules)t+=r.cssText;return ue(t)})(s):s;var{is:Ne,defineProperty:De,getOwnPropertyDescriptor:je,getOwnPropertyNames:Le,getOwnPropertySymbols:Ie,getPrototypeOf:Ve}=Object,V=globalThis,me=V.trustedTypes,ze=me?me.emptyScript:"",Be=V.reactiveElementPolyfillSupport,M=(s,e)=>s,q={toAttribute(s,e){switch(e){case Boolean:s=s?ze:null;break;case Object:case Array:s=s==null?s:JSON.stringify(s)}return s},fromAttribute(s,e){let t=s;switch(e){case Boolean:t=s!==null;break;case Number:t=s===null?null:Number(s);break;case Object:case Array:try{t=JSON.parse(s)}catch{t=null}}return t}},$e=(s,e)=>!Ne(s,e),ge={attribute:!0,type:String,converter:q,reflect:!1,useDefault:!1,hasChanged:$e};Symbol.metadata??=Symbol("metadata"),V.litPropertyMetadata??=new WeakMap;var $=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=ge){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){let r=Symbol(),i=this.getPropertyDescriptor(e,r,t);i!==void 0&&De(this.prototype,e,i)}}static getPropertyDescriptor(e,t,r){let{get:i,set:o}=je(this.prototype,e)??{get(){return this[t]},set(n){this[t]=n}};return{get:i,set(n){let l=i?.call(this);o?.call(this,n),this.requestUpdate(e,l,r)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??ge}static _$Ei(){if(this.hasOwnProperty(M("elementProperties")))return;let e=Ve(this);e.finalize(),e.l!==void 0&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(M("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(M("properties"))){let t=this.properties,r=[...Le(t),...Ie(t)];for(let i of r)this.createProperty(i,t[i])}let e=this[Symbol.metadata];if(e!==null){let t=litPropertyMetadata.get(e);if(t!==void 0)for(let[r,i]of t)this.elementProperties.set(r,i)}this._$Eh=new Map;for(let[t,r]of this.elementProperties){let i=this._$Eu(t,r);i!==void 0&&this._$Eh.set(i,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){let t=[];if(Array.isArray(e)){let r=new Set(e.flat(1/0).reverse());for(let i of r)t.unshift(W(i))}else e!==void 0&&t.push(W(e));return t}static _$Eu(e,t){let r=t.attribute;return r===!1?void 0:typeof r=="string"?r:typeof e=="string"?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=new Set).add(e),this.renderRoot!==void 0&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){let e=new Map,t=this.constructor.elementProperties;for(let r of t.keys())this.hasOwnProperty(r)&&(e.set(r,this[r]),delete this[r]);e.size>0&&(this._$Ep=e)}createRenderRoot(){let e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return fe(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,r){this._$AK(e,r)}_$ET(e,t){let r=this.constructor.elementProperties.get(e),i=this.constructor._$Eu(e,r);if(i!==void 0&&r.reflect===!0){let o=(r.converter?.toAttribute!==void 0?r.converter:q).toAttribute(t,r.type);this._$Em=e,o==null?this.removeAttribute(i):this.setAttribute(i,o),this._$Em=null}}_$AK(e,t){let r=this.constructor,i=r._$Eh.get(e);if(i!==void 0&&this._$Em!==i){let o=r.getPropertyOptions(i),n=typeof o.converter=="function"?{fromAttribute:o.converter}:o.converter?.fromAttribute!==void 0?o.converter:q;this._$Em=i;let l=n.fromAttribute(t,o.type);this[i]=l??this._$Ej?.get(i)??l,this._$Em=null}}requestUpdate(e,t,r,i=!1,o){if(e!==void 0){let n=this.constructor;if(i===!1&&(o=this[e]),r??=n.getPropertyOptions(e),!((r.hasChanged??$e)(o,t)||r.useDefault&&r.reflect&&o===this._$Ej?.get(e)&&!this.hasAttribute(n._$Eu(e,r))))return;this.C(e,t,r)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(e,t,{useDefault:r,reflect:i,wrapped:o},n){r&&!(this._$Ej??=new Map).has(e)&&(this._$Ej.set(e,n??t??this[e]),o!==!0||n!==void 0)||(this._$AL.has(e)||(this.hasUpdated||r||(t=void 0),this._$AL.set(e,t)),i===!0&&this._$Em!==e&&(this._$Eq??=new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(t){Promise.reject(t)}let e=this.scheduleUpdate();return e!=null&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[i,o]of this._$Ep)this[i]=o;this._$Ep=void 0}let r=this.constructor.elementProperties;if(r.size>0)for(let[i,o]of r){let{wrapped:n}=o,l=this[i];n!==!0||this._$AL.has(i)||l===void 0||this.C(i,void 0,o,l)}}let e=!1,t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(r=>r.hostUpdate?.()),this.update(t)):this._$EM()}catch(r){throw e=!1,this._$EM(),r}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM()}updated(e){}firstUpdated(e){}};$.elementStyles=[],$.shadowRootOptions={mode:"open"},$[M("elementProperties")]=new Map,$[M("finalized")]=new Map,Be?.({ReactiveElement:$}),(V.reactiveElementVersions??=[]).push("2.1.2");var ee=globalThis,ye=s=>s,z=ee.trustedTypes,be=z?z.createPolicy("lit-html",{createHTML:s=>s}):void 0,we="$lit$",y=`lit$${Math.random().toFixed(9).slice(2)}$`,Ee="?"+y,Fe=`<${Ee}>`,A=document,U=()=>A.createComment(""),R=s=>s===null||typeof s!="object"&&typeof s!="function",te=Array.isArray,Ke=s=>te(s)||typeof s?.[Symbol.iterator]=="function",Y=`[ 	
-\f\r]`,T=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,_e=/-->/g,ve=/>/g,_=RegExp(`>|${Y}(?:([^\\s"'>=/]+)(${Y}*=${Y}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),Ae=/'/g,xe=/"/g,Ce=/^(?:script|style|textarea|title)$/i,se=s=>(e,...t)=>({_$litType$:s,strings:e,values:t}),d=se(1),lt=se(2),ct=se(3),x=Symbol.for("lit-noChange"),h=Symbol.for("lit-nothing"),Se=new WeakMap,v=A.createTreeWalker(A,129);function Pe(s,e){if(!te(s)||!s.hasOwnProperty("raw"))throw Error("invalid template strings array");return be!==void 0?be.createHTML(e):e}var We=(s,e)=>{let t=s.length-1,r=[],i,o=e===2?"<svg>":e===3?"<math>":"",n=T;for(let l=0;l<t;l++){let a=s[l],p,u,c=-1,m=0;for(;m<a.length&&(n.lastIndex=m,u=n.exec(a),u!==null);)m=n.lastIndex,n===T?u[1]==="!--"?n=_e:u[1]!==void 0?n=ve:u[2]!==void 0?(Ce.test(u[2])&&(i=RegExp("</"+u[2],"g")),n=_):u[3]!==void 0&&(n=_):n===_?u[0]===">"?(n=i??T,c=-1):u[1]===void 0?c=-2:(c=n.lastIndex-u[2].length,p=u[1],n=u[3]===void 0?_:u[3]==='"'?xe:Ae):n===xe||n===Ae?n=_:n===_e||n===ve?n=T:(n=_,i=void 0);let g=n===_&&s[l+1].startsWith("/>")?" ":"";o+=n===T?a+Fe:c>=0?(r.push(p),a.slice(0,c)+we+a.slice(c)+y+g):a+y+(c===-2?l:g)}return[Pe(s,o+(s[t]||"<?>")+(e===2?"</svg>":e===3?"</math>":"")),r]},H=class s{constructor({strings:e,_$litType$:t},r){let i;this.parts=[];let o=0,n=0,l=e.length-1,a=this.parts,[p,u]=We(e,t);if(this.el=s.createElement(p,r),v.currentNode=this.el.content,t===2||t===3){let c=this.el.content.firstChild;c.replaceWith(...c.childNodes)}for(;(i=v.nextNode())!==null&&a.length<l;){if(i.nodeType===1){if(i.hasAttributes())for(let c of i.getAttributeNames())if(c.endsWith(we)){let m=u[n++],g=i.getAttribute(c).split(y),S=/([.?@])?(.*)/.exec(m);a.push({type:1,index:o,name:S[2],strings:g,ctor:S[1]==="."?Z:S[1]==="?"?G:S[1]==="@"?Q:E}),i.removeAttribute(c)}else c.startsWith(y)&&(a.push({type:6,index:o}),i.removeAttribute(c));if(Ce.test(i.tagName)){let c=i.textContent.split(y),m=c.length-1;if(m>0){i.textContent=z?z.emptyScript:"";for(let g=0;g<m;g++)i.append(c[g],U()),v.nextNode(),a.push({type:2,index:++o});i.append(c[m],U())}}}else if(i.nodeType===8)if(i.data===Ee)a.push({type:2,index:o});else{let c=-1;for(;(c=i.data.indexOf(y,c+1))!==-1;)a.push({type:7,index:o}),c+=y.length-1}o++}}static createElement(e,t){let r=A.createElement("template");return r.innerHTML=e,r}};function w(s,e,t=s,r){if(e===x)return e;let i=r!==void 0?t._$Co?.[r]:t._$Cl,o=R(e)?void 0:e._$litDirective$;return i?.constructor!==o&&(i?._$AO?.(!1),o===void 0?i=void 0:(i=new o(s),i._$AT(s,t,r)),r!==void 0?(t._$Co??=[])[r]=i:t._$Cl=i),i!==void 0&&(e=w(s,i._$AS(s,e.values),i,r)),e}var J=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:r}=this._$AD,i=(e?.creationScope??A).importNode(t,!0);v.currentNode=i;let o=v.nextNode(),n=0,l=0,a=r[0];for(;a!==void 0;){if(n===a.index){let p;a.type===2?p=new N(o,o.nextSibling,this,e):a.type===1?p=new a.ctor(o,a.name,a.strings,this,e):a.type===6&&(p=new X(o,this,e)),this._$AV.push(p),a=r[++l]}n!==a?.index&&(o=v.nextNode(),n++)}return v.currentNode=A,i}p(e){let t=0;for(let r of this._$AV)r!==void 0&&(r.strings!==void 0?(r._$AI(e,r,t),t+=r.strings.length-2):r._$AI(e[t])),t++}},N=class s{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,r,i){this.type=2,this._$AH=h,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=r,this.options=i,this._$Cv=i?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=w(this,e,t),R(e)?e===h||e==null||e===""?(this._$AH!==h&&this._$AR(),this._$AH=h):e!==this._$AH&&e!==x&&this._(e):e._$litType$!==void 0?this.$(e):e.nodeType!==void 0?this.T(e):Ke(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==h&&R(this._$AH)?this._$AA.nextSibling.data=e:this.T(A.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:r}=e,i=typeof r=="number"?this._$AC(e):(r.el===void 0&&(r.el=H.createElement(Pe(r.h,r.h[0]),this.options)),r);if(this._$AH?._$AD===i)this._$AH.p(t);else{let o=new J(i,this),n=o.u(this.options);o.p(t),this.T(n),this._$AH=o}}_$AC(e){let t=Se.get(e.strings);return t===void 0&&Se.set(e.strings,t=new H(e)),t}k(e){te(this._$AH)||(this._$AH=[],this._$AR());let t=this._$AH,r,i=0;for(let o of e)i===t.length?t.push(r=new s(this.O(U()),this.O(U()),this,this.options)):r=t[i],r._$AI(o),i++;i<t.length&&(this._$AR(r&&r._$AB.nextSibling,i),t.length=i)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let r=ye(e).nextSibling;ye(e).remove(),e=r}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},E=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,r,i,o){this.type=1,this._$AH=h,this._$AN=void 0,this.element=e,this.name=t,this._$AM=i,this.options=o,r.length>2||r[0]!==""||r[1]!==""?(this._$AH=Array(r.length-1).fill(new String),this.strings=r):this._$AH=h}_$AI(e,t=this,r,i){let o=this.strings,n=!1;if(o===void 0)e=w(this,e,t,0),n=!R(e)||e!==this._$AH&&e!==x,n&&(this._$AH=e);else{let l=e,a,p;for(e=o[0],a=0;a<o.length-1;a++)p=w(this,l[r+a],t,a),p===x&&(p=this._$AH[a]),n||=!R(p)||p!==this._$AH[a],p===h?e=h:e!==h&&(e+=(p??"")+o[a+1]),this._$AH[a]=p}n&&!i&&this.j(e)}j(e){e===h?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}},Z=class extends E{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===h?void 0:e}},G=class extends E{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==h)}},Q=class extends E{constructor(e,t,r,i,o){super(e,t,r,i,o),this.type=5}_$AI(e,t=this){if((e=w(this,e,t,0)??h)===x)return;let r=this._$AH,i=e===h&&r!==h||e.capture!==r.capture||e.once!==r.once||e.passive!==r.passive,o=e!==h&&(r===h||i);i&&this.element.removeEventListener(this.name,this,r),o&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},X=class{constructor(e,t,r){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=r}get _$AU(){return this._$AM._$AU}_$AI(e){w(this,e)}};var qe=ee.litHtmlPolyfillSupport;qe?.(H,N),(ee.litHtmlVersions??=[]).push("3.3.3");var B=(s,e,t)=>{let r=t?.renderBefore??e,i=r._$litPart$;if(i===void 0){let o=t?.renderBefore??null;r._$litPart$=i=new N(e.insertBefore(U(),o),o,void 0,t??{})}return i._$AI(s),i};var re=globalThis,C=class extends ${constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=B(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return x}};C._$litElement$=!0,C.finalized=!0,re.litElementHydrateSupport?.({LitElement:C});var Ye=re.litElementPolyfillSupport;Ye?.({LitElement:C});(re.litElementVersions??=[]).push("4.2.2");var Je=()=>chrome.runtime.getURL("images/angle-arrow-down.svg"),F;function Oe(s){return typeof s!="string"||!s.includes("&")?s:(F||(F=document.createElement("textarea")),F.innerHTML=s,F.value)}var ke=`
+(()=>{var P={getAllOptions:"getAllOptions",displayVarDump:"displayVarDump",openOptionsPage:"openOptionsPage"};function ne(o){if(!o)return null;try{let e=o.trim();return globalThis.varDumpParser.parse(e)}catch{return null}}function ie(){let o="",e=window.getSelection();if(!e)return o;let t=e.rangeCount;if(t){let r=document.createElement("div");for(let s=0;s<t;++s)r.appendChild(e.getRangeAt(s).cloneContents());o=r.innerHTML}return o}function ae(o){let e=o.indexOf("array"),t=o.indexOf("object"),r=o.lastIndexOf("]"),s=o.lastIndexOf("}"),n=0,i=o.length;return e>-1&&t>-1?n=Math.min(e,t):e>-1?n=e:t>-1&&(n=t),r>-1&&s>-1?i=Math.max(r,s)+1:r>-1?i=r+1:s>-1&&(i=s+1),o.slice(n,i)}function We(){if(!document.body)return null;let o=document.body.innerHTML;if(!o)return null;let e=o.trim();return e.startsWith("object")||e.startsWith("array")?e:null}function le(){return ne(We())}function ce(){return ne(ae(ie()))}function pe(){return ae(ie())}var U=globalThis,D=U.ShadowRoot&&(U.ShadyCSS===void 0||U.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,he=Symbol(),de=new WeakMap,N=class{constructor(e,t,r){if(this._$cssResult$=!0,r!==he)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o,t=this.t;if(D&&e===void 0){let r=t!==void 0&&t.length===1;r&&(e=de.get(t)),e===void 0&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),r&&de.set(t,e))}return e}toString(){return this.cssText}},ue=o=>new N(typeof o=="string"?o:o+"",void 0,he);var fe=(o,e)=>{if(D)o.adoptedStyleSheets=e.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(let t of e){let r=document.createElement("style"),s=U.litNonce;s!==void 0&&r.setAttribute("nonce",s),r.textContent=t.cssText,o.appendChild(r)}},W=D?o=>o:o=>o instanceof CSSStyleSheet?(e=>{let t="";for(let r of e.cssRules)t+=r.cssText;return ue(t)})(o):o;var{is:qe,defineProperty:Ge,getOwnPropertyDescriptor:Ye,getOwnPropertyNames:Je,getOwnPropertySymbols:Ze,getPrototypeOf:Qe}=Object,z=globalThis,ge=z.trustedTypes,Xe=ge?ge.emptyScript:"",et=z.reactiveElementPolyfillSupport,O=(o,e)=>o,q={toAttribute(o,e){switch(e){case Boolean:o=o?Xe:null;break;case Object:case Array:o=o==null?o:JSON.stringify(o)}return o},fromAttribute(o,e){let t=o;switch(e){case Boolean:t=o!==null;break;case Number:t=o===null?null:Number(o);break;case Object:case Array:try{t=JSON.parse(o)}catch{t=null}}return t}},me=(o,e)=>!qe(o,e),be={attribute:!0,type:String,converter:q,reflect:!1,useDefault:!1,hasChanged:me};Symbol.metadata??=Symbol("metadata"),z.litPropertyMetadata??=new WeakMap;var y=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=be){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){let r=Symbol(),s=this.getPropertyDescriptor(e,r,t);s!==void 0&&Ge(this.prototype,e,s)}}static getPropertyDescriptor(e,t,r){let{get:s,set:n}=Ye(this.prototype,e)??{get(){return this[t]},set(i){this[t]=i}};return{get:s,set(i){let d=s?.call(this);n?.call(this,i),this.requestUpdate(e,d,r)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??be}static _$Ei(){if(this.hasOwnProperty(O("elementProperties")))return;let e=Qe(this);e.finalize(),e.l!==void 0&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(O("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(O("properties"))){let t=this.properties,r=[...Je(t),...Ze(t)];for(let s of r)this.createProperty(s,t[s])}let e=this[Symbol.metadata];if(e!==null){let t=litPropertyMetadata.get(e);if(t!==void 0)for(let[r,s]of t)this.elementProperties.set(r,s)}this._$Eh=new Map;for(let[t,r]of this.elementProperties){let s=this._$Eu(t,r);s!==void 0&&this._$Eh.set(s,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){let t=[];if(Array.isArray(e)){let r=new Set(e.flat(1/0).reverse());for(let s of r)t.unshift(W(s))}else e!==void 0&&t.push(W(e));return t}static _$Eu(e,t){let r=t.attribute;return r===!1?void 0:typeof r=="string"?r:typeof e=="string"?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=new Set).add(e),this.renderRoot!==void 0&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){let e=new Map,t=this.constructor.elementProperties;for(let r of t.keys())this.hasOwnProperty(r)&&(e.set(r,this[r]),delete this[r]);e.size>0&&(this._$Ep=e)}createRenderRoot(){let e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return fe(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,r){this._$AK(e,r)}_$ET(e,t){let r=this.constructor.elementProperties.get(e),s=this.constructor._$Eu(e,r);if(s!==void 0&&r.reflect===!0){let n=(r.converter?.toAttribute!==void 0?r.converter:q).toAttribute(t,r.type);this._$Em=e,n==null?this.removeAttribute(s):this.setAttribute(s,n),this._$Em=null}}_$AK(e,t){let r=this.constructor,s=r._$Eh.get(e);if(s!==void 0&&this._$Em!==s){let n=r.getPropertyOptions(s),i=typeof n.converter=="function"?{fromAttribute:n.converter}:n.converter?.fromAttribute!==void 0?n.converter:q;this._$Em=s;let d=i.fromAttribute(t,n.type);this[s]=d??this._$Ej?.get(s)??d,this._$Em=null}}requestUpdate(e,t,r,s=!1,n){if(e!==void 0){let i=this.constructor;if(s===!1&&(n=this[e]),r??=i.getPropertyOptions(e),!((r.hasChanged??me)(n,t)||r.useDefault&&r.reflect&&n===this._$Ej?.get(e)&&!this.hasAttribute(i._$Eu(e,r))))return;this.C(e,t,r)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(e,t,{useDefault:r,reflect:s,wrapped:n},i){r&&!(this._$Ej??=new Map).has(e)&&(this._$Ej.set(e,i??t??this[e]),n!==!0||i!==void 0)||(this._$AL.has(e)||(this.hasUpdated||r||(t=void 0),this._$AL.set(e,t)),s===!0&&this._$Em!==e&&(this._$Eq??=new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(t){Promise.reject(t)}let e=this.scheduleUpdate();return e!=null&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[s,n]of this._$Ep)this[s]=n;this._$Ep=void 0}let r=this.constructor.elementProperties;if(r.size>0)for(let[s,n]of r){let{wrapped:i}=n,d=this[s];i!==!0||this._$AL.has(s)||d===void 0||this.C(s,void 0,n,d)}}let e=!1,t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(r=>r.hostUpdate?.()),this.update(t)):this._$EM()}catch(r){throw e=!1,this._$EM(),r}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM()}updated(e){}firstUpdated(e){}};y.elementStyles=[],y.shadowRootOptions={mode:"open"},y[O("elementProperties")]=new Map,y[O("finalized")]=new Map,et?.({ReactiveElement:y}),(z.reactiveElementVersions??=[]).push("2.1.2");var ee=globalThis,ye=o=>o,B=ee.trustedTypes,xe=B?B.createPolicy("lit-html",{createHTML:o=>o}):void 0,we="$lit$",x=`lit$${Math.random().toFixed(9).slice(2)}$`,Se="?"+x,tt=`<${Se}>`,_=document,L=()=>_.createComment(""),j=o=>o===null||typeof o!="object"&&typeof o!="function",te=Array.isArray,ot=o=>te(o)||typeof o?.[Symbol.iterator]=="function",G=`[ 	
+\f\r]`,T=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,$e=/-->/g,ve=/>/g,$=RegExp(`>|${G}(?:([^\\s"'>=/]+)(${G}*=${G}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),_e=/'/g,Ae=/"/g,Ee=/^(?:script|style|textarea|title)$/i,oe=o=>(e,...t)=>({_$litType$:o,strings:e,values:t}),c=oe(1),xt=oe(2),$t=oe(3),A=Symbol.for("lit-noChange"),h=Symbol.for("lit-nothing"),ke=new WeakMap,v=_.createTreeWalker(_,129);function Ce(o,e){if(!te(o)||!o.hasOwnProperty("raw"))throw Error("invalid template strings array");return xe!==void 0?xe.createHTML(e):e}var rt=(o,e)=>{let t=o.length-1,r=[],s,n=e===2?"<svg>":e===3?"<math>":"",i=T;for(let d=0;d<t;d++){let a=o[d],p,u,l=-1,g=0;for(;g<a.length&&(i.lastIndex=g,u=i.exec(a),u!==null);)g=i.lastIndex,i===T?u[1]==="!--"?i=$e:u[1]!==void 0?i=ve:u[2]!==void 0?(Ee.test(u[2])&&(s=RegExp("</"+u[2],"g")),i=$):u[3]!==void 0&&(i=$):i===$?u[0]===">"?(i=s??T,l=-1):u[1]===void 0?l=-2:(l=i.lastIndex-u[2].length,p=u[1],i=u[3]===void 0?$:u[3]==='"'?Ae:_e):i===Ae||i===_e?i=$:i===$e||i===ve?i=T:(i=$,s=void 0);let b=i===$&&o[d+1].startsWith("/>")?" ":"";n+=i===T?a+tt:l>=0?(r.push(p),a.slice(0,l)+we+a.slice(l)+x+b):a+x+(l===-2?d:b)}return[Ce(o,n+(o[t]||"<?>")+(e===2?"</svg>":e===3?"</math>":"")),r]},H=class o{constructor({strings:e,_$litType$:t},r){let s;this.parts=[];let n=0,i=0,d=e.length-1,a=this.parts,[p,u]=rt(e,t);if(this.el=o.createElement(p,r),v.currentNode=this.el.content,t===2||t===3){let l=this.el.content.firstChild;l.replaceWith(...l.childNodes)}for(;(s=v.nextNode())!==null&&a.length<d;){if(s.nodeType===1){if(s.hasAttributes())for(let l of s.getAttributeNames())if(l.endsWith(we)){let g=u[i++],b=s.getAttribute(l).split(x),k=/([.?@])?(.*)/.exec(g);a.push({type:1,index:n,name:k[2],strings:b,ctor:k[1]==="."?J:k[1]==="?"?Z:k[1]==="@"?Q:E}),s.removeAttribute(l)}else l.startsWith(x)&&(a.push({type:6,index:n}),s.removeAttribute(l));if(Ee.test(s.tagName)){let l=s.textContent.split(x),g=l.length-1;if(g>0){s.textContent=B?B.emptyScript:"";for(let b=0;b<g;b++)s.append(l[b],L()),v.nextNode(),a.push({type:2,index:++n});s.append(l[g],L())}}}else if(s.nodeType===8)if(s.data===Se)a.push({type:2,index:n});else{let l=-1;for(;(l=s.data.indexOf(x,l+1))!==-1;)a.push({type:7,index:n}),l+=x.length-1}n++}}static createElement(e,t){let r=_.createElement("template");return r.innerHTML=e,r}};function S(o,e,t=o,r){if(e===A)return e;let s=r!==void 0?t._$Co?.[r]:t._$Cl,n=j(e)?void 0:e._$litDirective$;return s?.constructor!==n&&(s?._$AO?.(!1),n===void 0?s=void 0:(s=new n(o),s._$AT(o,t,r)),r!==void 0?(t._$Co??=[])[r]=s:t._$Cl=s),s!==void 0&&(e=S(o,s._$AS(o,e.values),s,r)),e}var Y=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:r}=this._$AD,s=(e?.creationScope??_).importNode(t,!0);v.currentNode=s;let n=v.nextNode(),i=0,d=0,a=r[0];for(;a!==void 0;){if(i===a.index){let p;a.type===2?p=new R(n,n.nextSibling,this,e):a.type===1?p=new a.ctor(n,a.name,a.strings,this,e):a.type===6&&(p=new X(n,this,e)),this._$AV.push(p),a=r[++d]}i!==a?.index&&(n=v.nextNode(),i++)}return v.currentNode=_,s}p(e){let t=0;for(let r of this._$AV)r!==void 0&&(r.strings!==void 0?(r._$AI(e,r,t),t+=r.strings.length-2):r._$AI(e[t])),t++}},R=class o{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,r,s){this.type=2,this._$AH=h,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=r,this.options=s,this._$Cv=s?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=S(this,e,t),j(e)?e===h||e==null||e===""?(this._$AH!==h&&this._$AR(),this._$AH=h):e!==this._$AH&&e!==A&&this._(e):e._$litType$!==void 0?this.$(e):e.nodeType!==void 0?this.T(e):ot(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==h&&j(this._$AH)?this._$AA.nextSibling.data=e:this.T(_.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:r}=e,s=typeof r=="number"?this._$AC(e):(r.el===void 0&&(r.el=H.createElement(Ce(r.h,r.h[0]),this.options)),r);if(this._$AH?._$AD===s)this._$AH.p(t);else{let n=new Y(s,this),i=n.u(this.options);n.p(t),this.T(i),this._$AH=n}}_$AC(e){let t=ke.get(e.strings);return t===void 0&&ke.set(e.strings,t=new H(e)),t}k(e){te(this._$AH)||(this._$AH=[],this._$AR());let t=this._$AH,r,s=0;for(let n of e)s===t.length?t.push(r=new o(this.O(L()),this.O(L()),this,this.options)):r=t[s],r._$AI(n),s++;s<t.length&&(this._$AR(r&&r._$AB.nextSibling,s),t.length=s)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let r=ye(e).nextSibling;ye(e).remove(),e=r}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},E=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,r,s,n){this.type=1,this._$AH=h,this._$AN=void 0,this.element=e,this.name=t,this._$AM=s,this.options=n,r.length>2||r[0]!==""||r[1]!==""?(this._$AH=Array(r.length-1).fill(new String),this.strings=r):this._$AH=h}_$AI(e,t=this,r,s){let n=this.strings,i=!1;if(n===void 0)e=S(this,e,t,0),i=!j(e)||e!==this._$AH&&e!==A,i&&(this._$AH=e);else{let d=e,a,p;for(e=n[0],a=0;a<n.length-1;a++)p=S(this,d[r+a],t,a),p===A&&(p=this._$AH[a]),i||=!j(p)||p!==this._$AH[a],p===h?e=h:e!==h&&(e+=(p??"")+n[a+1]),this._$AH[a]=p}i&&!s&&this.j(e)}j(e){e===h?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}},J=class extends E{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===h?void 0:e}},Z=class extends E{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==h)}},Q=class extends E{constructor(e,t,r,s,n){super(e,t,r,s,n),this.type=5}_$AI(e,t=this){if((e=S(this,e,t,0)??h)===A)return;let r=this._$AH,s=e===h&&r!==h||e.capture!==r.capture||e.once!==r.once||e.passive!==r.passive,n=e!==h&&(r===h||s);s&&this.element.removeEventListener(this.name,this,r),n&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},X=class{constructor(e,t,r){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=r}get _$AU(){return this._$AM._$AU}_$AI(e){S(this,e)}};var st=ee.litHtmlPolyfillSupport;st?.(H,R),(ee.litHtmlVersions??=[]).push("3.3.3");var I=(o,e,t)=>{let r=t?.renderBefore??e,s=r._$litPart$;if(s===void 0){let n=t?.renderBefore??null;r._$litPart$=s=new R(e.insertBefore(L(),n),n,void 0,t??{})}return s._$AI(o),s};var re=globalThis,C=class extends y{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=I(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return A}};C._$litElement$=!0,C.finalized=!0,re.litElementHydrateSupport?.({LitElement:C});var nt=re.litElementPolyfillSupport;nt?.({LitElement:C});(re.litElementVersions??=[]).push("4.2.2");var Me=()=>c`
+  <svg
+    class="brand-mark"
+    viewBox="0 0 64 64"
+    fill="none"
+    aria-hidden="true"
+  >
+    <defs>
+      <linearGradient id="vm-frame-g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f2d98b" />
+        <stop offset="48%" stop-color="#c08d34" />
+        <stop offset="100%" stop-color="#704a10" />
+      </linearGradient>
+      <radialGradient id="vm-canvas-g" cx="45%" cy="40%" r="72%">
+        <stop offset="0%" stop-color="#fffdf9" />
+        <stop offset="100%" stop-color="#ece3d2" />
+      </radialGradient>
+    </defs>
+    <path
+      d="M18,21 L32,8 L46,21"
+      fill="none"
+      stroke="#8a775f"
+      stroke-width="2.1"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <circle
+      cx="32"
+      cy="8"
+      r="3.1"
+      fill="#c89a3d"
+      stroke="#5e3e0c"
+      stroke-width="1.2"
+    />
+    <circle cx="31.2" cy="7.2" r="0.9" fill="#fff0bd" fill-opacity="0.8" />
+    <rect
+      x="8.5"
+      y="21"
+      width="48"
+      height="39"
+      rx="3"
+      fill="#1c1917"
+      fill-opacity="0.18"
+    />
+    <rect
+      x="6.5"
+      y="19"
+      width="51"
+      height="39"
+      rx="3"
+      fill="url(#vm-frame-g)"
+      stroke="#5c3d0c"
+      stroke-width="1.4"
+    />
+    <polygon
+      points="6.5,19 57.5,19 50.5,25 13.5,25"
+      fill="#fff0bd"
+      fill-opacity="0.45"
+    />
+    <polygon
+      points="6.5,58 57.5,58 50.5,52 13.5,52"
+      fill="#4f3309"
+      fill-opacity="0.38"
+    />
+    <polygon
+      points="6.5,19 13.5,25 13.5,52 6.5,58"
+      fill="#f7dfa0"
+      fill-opacity="0.22"
+    />
+    <polygon
+      points="57.5,19 50.5,25 50.5,52 57.5,58"
+      fill="#4a3008"
+      fill-opacity="0.26"
+    />
+    <rect x="12.5" y="25" width="39" height="27" fill="#5c3d10" />
+    <rect x="13.5" y="26" width="37" height="25" fill="url(#vm-canvas-g)" />
+    <path
+      d="M15,44 Q28,40 49,45 L49,50 L15,50 Z"
+      fill="#e6dac4"
+      fill-opacity="0.6"
+    />
+    <g transform="translate(8,12) scale(0.75)">
+      <polygon points="22,23 42,23 48,31 32,47 16,31" fill="#b91c1c" />
+      <polygon points="22,23 42,23 38,31 26,31" fill="#ef4444" />
+      <path
+        d="M23,24.5 L40.5,24.5"
+        stroke="#ff968a"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        opacity="0.8"
+      />
+      <polygon points="16,31 22,23 26,31" fill="#f05252" />
+      <polygon points="42,23 48,31 38,31" fill="#991b1b" />
+      <polygon points="16,31 26,31 32,47" fill="#c82828" />
+      <polygon points="26,31 38,31 32,47" fill="#dc2626" />
+      <polygon points="38,31 48,31 32,47" fill="#7f1d1d" />
+      <path
+        d="M19,32.5 L30.5,44"
+        stroke="#f87171"
+        stroke-width="1.6"
+        stroke-linecap="round"
+        opacity="0.45"
+      />
+      <path
+        d="M35.5,32.5 L32.5,43"
+        stroke="#fca5a5"
+        stroke-width="1.3"
+        stroke-linecap="round"
+        opacity="0.5"
+      />
+      <path
+        d="M23.5,26.2 L28.5,25.5"
+        stroke="#fff5f2"
+        stroke-width="2.5"
+        stroke-linecap="round"
+      />
+    </g>
+  </svg>
+`,Pe=()=>c`
+  <svg
+    class="icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M6.25 4.25l3.75 3.75-3.75 3.75" />
+  </svg>
+`,Oe=()=>c`
+  <svg
+    class="icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M5 6.25L8 3.25l3 3" />
+    <path d="M5 9.75L8 12.75l3-3" />
+  </svg>
+`,Te=()=>c`
+  <svg
+    class="icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M5 2.75L8 5.75l3-3" />
+    <path d="M5 13.25L8 10.25l3 3" />
+    <path d="M3.5 8h9" stroke-opacity="0.45" />
+  </svg>
+`,Le=()=>c`
+  <svg
+    class="icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M9.5 2.75h3.75V6.5" />
+    <path d="M6.5 13.25H2.75V9.5" />
+    <path d="M13.25 2.75L9.25 6.75" />
+    <path d="M2.75 13.25l4-4" />
+  </svg>
+`,je=()=>c`
+  <svg
+    class="icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.4"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M13.25 6.5H9.5V2.75" />
+    <path d="M2.75 9.5H6.5v3.75" />
+    <path d="M9.5 6.5l3.75-3.75" />
+    <path d="M6.5 9.5l-3.75 3.75" />
+  </svg>
+`,He=()=>c`
+  <svg
+    class="icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.35"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <circle cx="8" cy="8" r="2.1" />
+    <path
+      d="M13.1 9.6a1.1 1.1 0 0 0 .22 1.21l.04.04a1.33 1.33 0 1 1-1.88 1.88l-.04-.04a1.1 1.1 0 0 0-1.21-.22 1.1 1.1 0 0 0-.67 1.01v.11a1.33 1.33 0 1 1-2.67 0v-.06a1.1 1.1 0 0 0-.72-1.01 1.1 1.1 0 0 0-1.21.22l-.04.04a1.33 1.33 0 1 1-1.88-1.88l.04-.04a1.1 1.1 0 0 0 .22-1.21 1.1 1.1 0 0 0-1.01-.67H2.5a1.33 1.33 0 1 1 0-2.67h.06a1.1 1.1 0 0 0 1.01-.72 1.1 1.1 0 0 0-.22-1.21l-.04-.04a1.33 1.33 0 1 1 1.88-1.88l.04.04a1.1 1.1 0 0 0 1.21.22h.05a1.1 1.1 0 0 0 .67-1.01V2.5a1.33 1.33 0 1 1 2.67 0v.06a1.1 1.1 0 0 0 .67 1.01 1.1 1.1 0 0 0 1.21-.22l.04-.04a1.33 1.33 0 1 1 1.88 1.88l-.04.04a1.1 1.1 0 0 0-.22 1.21v.05a1.1 1.1 0 0 0 1.01.67h.11a1.33 1.33 0 1 1 0 2.67h-.06a1.1 1.1 0 0 0-1.01.67z"
+    />
+  </svg>
+`,Re=()=>c`
+  <svg
+    class="icon"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4.25 4.25l7.5 7.5" />
+    <path d="M11.75 4.25l-7.5 7.5" />
+  </svg>
+`;var V;function Ue(o){return typeof o!="string"||!o.includes("&")?o:(V||(V=document.createElement("textarea")),V.innerHTML=o,V.value)}var Ne=`
   .vd-tree {
     display: block;
-    font-family: monospace;
-    font-size: 14px;
-    line-height: 1.5;
-    color: #000;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      "Liberation Mono", monospace;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #1c1917;
     white-space: normal;
   }
 
   .vd-tree ul {
-    margin: 2px 0 2px 24px;
-    padding: 0;
+    margin: 3px 0 6px 6px;
+    padding: 0 0 0 24px;
     list-style: none;
+    border-left: 1px solid #e9e4db;
   }
 
   .vd-tree ul.root {
-    margin-left: 0;
+    margin: 0;
+    padding: 0;
+    border-left: none;
+  }
+
+  .vd-tree ul.root > li + li {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed #e7e2d9;
+  }
+
+  .vd-tree ul.root > li + li > .toggle-btn {
+    top: 20px;
   }
 
   .vd-tree li {
@@ -27,86 +263,189 @@
 
   .toggle-btn {
     position: absolute;
-    top: 3px;
+    top: 4px;
     left: -20px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
     padding: 0;
     border: none;
+    border-radius: 4px;
     background: transparent;
+    color: #78716c;
     cursor: pointer;
-    transition: transform 0.2s ease;
+    transform: rotate(90deg);
+    transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.12s ease, color 0.12s ease;
+  }
+
+  .toggle-btn:hover {
+    background-color: #efebe3;
+    color: #1c1917;
+  }
+
+  .toggle-btn:focus-visible {
+    outline: 2px solid #b83214;
+    outline-offset: 1px;
   }
 
   .toggle-btn.closed {
-    transform: rotate(-90deg);
+    transform: rotate(0deg);
   }
 
-  .toggle-btn img {
-    width: 12px;
-    height: 12px;
+  .toggle-btn .icon {
+    width: 13px;
+    height: 13px;
     display: block;
   }
 
   .node-line {
     display: flex;
     align-items: flex-start;
-    gap: 6px;
+    gap: 7px;
+    padding: 1.5px 8px;
+    margin-left: -8px;
+    border-radius: 5px;
+    transition: background-color 0.12s ease;
+  }
+
+  .node-line:hover {
+    background-color: #faf8f4;
   }
 
   .key {
-    font-weight: bold;
+    font-weight: 600;
+    color: #292524;
     white-space: nowrap;
     flex-shrink: 0;
   }
 
+  .key-colon {
+    color: #a8a29e;
+    font-weight: 400;
+    margin-left: 1px;
+  }
+
+  .type-badge {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      Helvetica, Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid #e7e2d9;
+    background-color: #f7f5f0;
+    color: #78716c;
+    line-height: 1.35;
+    display: inline-block;
+    vertical-align: 1px;
+    margin-right: 3px;
+  }
+
+  .meta {
+    font-size: 12px;
+    color: #78716c;
+  }
+
   .object-name {
-    font-weight: bold;
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #1c1917;
   }
 
   .null {
-    color: var(--vd-null, red);
+    color: var(--vd-null, #b42318);
+    font-weight: 600;
+  }
+
+  .null .type-badge {
+    color: #b42318;
+    background-color: #fef3f2;
+    border-color: #fecdca;
   }
 
   .recursion {
-    color: red;
+    color: #b42318;
+    font-style: italic;
   }
 
   .undefined {
-    color: gray;
+    color: #78716c;
   }
 
   .bool {
-    color: var(--vd-bool, purple);
+    color: var(--vd-bool, #6d3b8a);
+    font-weight: 600;
+  }
+
+  .bool .type-badge {
+    color: #6d3b8a;
+    background-color: #f6f1fa;
+    border-color: #e4d4f0;
   }
 
   .int {
-    color: var(--vd-int, blue);
+    color: var(--vd-int, #22449b);
+    font-weight: 500;
+  }
+
+  .int .type-badge {
+    color: #22449b;
+    background-color: #eef3fc;
+    border-color: #d3dff5;
   }
 
   .float {
-    color: var(--vd-float, orange);
+    color: var(--vd-float, #b8531b);
+    font-weight: 500;
+  }
+
+  .float .type-badge {
+    color: #b8531b;
+    background-color: #fdf3ec;
+    border-color: #f5dcc9;
   }
 
   .string {
-    color: var(--vd-string, green);
+    color: var(--vd-string, #1b6b4d);
     white-space: pre-wrap;
     word-break: break-word;
   }
 
+  .string .type-badge {
+    color: #1b6b4d;
+    background-color: #eef7f3;
+    border-color: #cbe5d9;
+  }
+
   .array {
-    color: var(--vd-array, inherit);
+    color: var(--vd-array, #44403c);
   }
 
   .object {
-    color: var(--vd-object, inherit);
+    color: var(--vd-object, #44403c);
+  }
+
+  .object .type-badge {
+    color: #9a3412;
+    background-color: #fdf4ef;
+    border-color: #f2d8c9;
   }
 
   .resource {
-    color: saddlebrown;
+    color: #7c4a1d;
+  }
+
+  .resource .type-badge {
+    color: #7c4a1d;
+    background-color: #f9f3eb;
+    border-color: #e8d9c5;
   }
 
   .node-header {
@@ -115,55 +454,113 @@
     align-items: baseline;
     gap: 6px;
   }
-`;function K(s,e){if(!(!s||s.type!=="object"&&s.type!=="array")){e.add(s);for(let t of s.values??[])K(t.value,e)}}function Ze(s){switch(s.type){case"object":{let e=(s.className?.namespace??[]).join("\\")+(s.className?.class??""),t=s.properties===1?"property":"properties";return d`<span class="node-header"><span class="object-name">${e}</span><span class="object">(object) [Object ID #${s.referenceId}] [${s.properties} ${t}]</span></span>`}case"array":{let e=s.count===1?"element":"elements";return d`<span class="node-header"><span class="array">(array) [${s.count} ${e}]</span></span>`}case"integer":return d`<span class="int">(integer) ${s.value}</span>`;case"float":return d`<span class="float">(float) ${s.value}</span>`;case"boolean":return d`<span class="bool">(boolean) ${s.value}</span>`;case"string":return d`<span class="string">(string) "${Oe(s.value)}"</span>`;case"null":return d`<span class="null">(null) NULL</span>`;case"resource":return d`<span class="resource">(resource) ${s.value}</span>`;case"recursion":return d`<span class="recursion">*${s.value}*</span>`;default:return d`<span class="undefined">${s.value}</span>`}}function Me(s,e,t,r,i){if(!s)return h;let o=s.type==="object"||s.type==="array",n=o&&t.has(s);return d`
+`;function F(o,e){if(!(!o||o.type!=="object"&&o.type!=="array")){e.add(o);for(let t of o.values??[])F(t.value,e)}}function it(o){switch(o.type){case"object":{let e=(o.className?.namespace??[]).join("\\")+(o.className?.class??""),t=o.properties===1?"property":"properties";return c`<span class="node-header"><span class="object-name">${e}</span><span class="object"><span class="type-badge">object</span><span class="meta">#${o.referenceId} · ${o.properties} ${t}</span></span></span>`}case"array":{let e=o.count===1?"element":"elements";return c`<span class="node-header"><span class="array"><span class="type-badge">array</span><span class="meta">${o.count} ${e}</span></span></span>`}case"integer":return c`<span class="int"><span class="type-badge">int</span>${o.value}</span>`;case"float":return c`<span class="float"><span class="type-badge">float</span>${o.value}</span>`;case"boolean":return c`<span class="bool"><span class="type-badge">bool</span>${o.value}</span>`;case"string":return c`<span class="string"><span class="type-badge">str</span>"${Ue(o.value)}"</span>`;case"null":return c`<span class="null"><span class="type-badge">null</span>NULL</span>`;case"resource":return c`<span class="resource"><span class="type-badge">res</span>${o.value}</span>`;case"recursion":return c`<span class="recursion">*${o.value}*</span>`;default:return c`<span class="undefined">${o.value}</span>`}}function De(o,e,t,r){if(!o)return h;let s=o.type==="object"||o.type==="array",n=s&&Array.isArray(o.values)&&o.values.length>0,i=s&&t.has(o);return c`
     <li>
-      ${o?d`<button
+      ${s?c`<button
             type="button"
-            class="toggle-btn ${n?"closed":""}"
-            aria-expanded=${String(!n)}
-            aria-label=${n?"Expand":"Collapse"}
-            @click=${()=>r(s)}
-          ><img src=${i} alt="" /></button>`:h}
+            class="toggle-btn ${i?"closed":""}"
+            aria-expanded=${String(!i)}
+            aria-label=${i?"Expand":"Collapse"}
+            @click=${()=>r(o)}
+          >${Pe()}</button>`:h}
       <div class="node-line">
-        ${e!==null?d`<span class="key">${Oe(String(e))}:</span>`:h}
-        ${Ze(s)}
+        ${e!==null?c`<span class="key">${Ue(String(e))}<span class="key-colon">:</span></span>`:h}
+        ${it(o)}
       </div>
-      ${o&&!n?d`<ul>${(s.values??[]).map(l=>Me(l.value,l.key,t,r,i))}</ul>`:h}
+      ${n&&!i?c`<ul>${o.values.map(d=>De(d.value,d.key,t,r))}</ul>`:h}
     </li>
-  `}function Te(s,e,t){let r=Je();return d`
+  `}function ze(o,e,t){return c`
     <div class="vd-tree">
-      <ul class="root">${(s??[]).map(i=>Me(i,null,e,t,r))}</ul>
+      <ul class="root">${(o??[]).map(r=>De(r,null,e,t))}</ul>
     </div>
-  `}var D=s=>chrome.runtime.getURL(`images/${s}`),Ge=`
+  `}var at=`
   :host {
     all: initial;
-    font-family: monospace;
-    color: #000;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+      Helvetica, Arial, sans-serif;
+    color: #1c1917;
+  }
+
+  @keyframes vm-backdrop-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes vm-modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 36px 36px;
+    background-color: rgba(28, 25, 23, 0.42);
+    backdrop-filter: blur(4px);
+    box-sizing: border-box;
+    animation: vm-backdrop-in 160ms ease-out;
+  }
+
+  .backdrop.full-screen {
+    padding: 0;
+    background-color: transparent;
+    backdrop-filter: none;
   }
 
   .modal {
-    position: fixed;
-    top: 10%;
-    left: 10%;
-    width: 80%;
-    max-height: 80%;
+    position: relative;
+    width: min(1060px, 100%);
+    max-height: 100%;
     display: flex;
     flex-direction: column;
     background-color: #fff;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
-    border-radius: 4px;
+    border: 1px solid #e5e0d7;
+    border-radius: 14px;
+    box-shadow:
+      0 32px 72px -16px rgba(28, 25, 23, 0.34),
+      0 10px 24px -8px rgba(28, 25, 23, 0.12),
+      0 0 0 1px rgba(255, 255, 255, 0.6) inset;
     box-sizing: border-box;
-    z-index: 2147483647;
     overflow: hidden;
+    animation: vm-modal-in 210ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .modal::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2.5px;
+    background: linear-gradient(90deg, #b83214 0%, #d95f32 55%, #b83214 100%);
+    pointer-events: none;
+    z-index: 2;
   }
 
   .modal.full-screen {
-    top: 0;
-    left: 0;
     width: 100%;
     height: 100%;
     max-height: 100%;
+    border: none;
     border-radius: 0;
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .backdrop,
+    .modal {
+      animation: none;
+    }
   }
 
   .header {
@@ -171,170 +568,350 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background-color: #bc2d09;
-    color: #fff;
-    padding: 0 20px;
-    height: 40px;
+    gap: 12px;
+    background-color: #faf9f6;
+    border-bottom: 1px solid #e9e4db;
+    color: #44403c;
+    padding: 2px 14px 0 18px;
+    height: 52px;
     box-sizing: border-box;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
       Helvetica, Arial, sans-serif;
-    font-size: 14px;
+    font-size: 12.5px;
   }
 
   .header-group {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 6px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-right: 10px;
+    color: #1c1917;
+    user-select: none;
+  }
+
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .wordmark {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    font-size: 15.5px;
+    letter-spacing: -0.015em;
+    color: #1c1917;
+    line-height: 1;
+  }
+
+  .wordmark-var {
+    font-weight: 700;
+  }
+
+  .wordmark-masterpiece {
+    font-style: italic;
+    font-weight: 400;
+    color: #b83214;
+  }
+
+  .segmented {
+    display: inline-flex;
+    align-items: center;
+    height: 30px;
+    padding: 2px;
+    border-radius: 8px;
+    background-color: #f1ede4;
+    border: 1px solid #e5dfd3;
+    box-sizing: border-box;
+  }
+
+  .segmented-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #57534e;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease,
+      box-shadow 0.14s ease;
+  }
+
+  .segmented-btn:hover {
+    background-color: #fff;
+    color: #1c1917;
+    box-shadow: 0 1px 2px rgba(28, 25, 23, 0.08);
+  }
+
+  .segmented-btn:focus-visible {
+    outline: 2px solid #b83214;
+    outline-offset: 1px;
+  }
+
+  .segmented-divider {
+    width: 1px;
+    height: 14px;
+    background-color: #dcd5c7;
+    margin: 0 1px;
+  }
+
+  .divider {
+    width: 1px;
+    height: 18px;
+    background-color: #e2dcd1;
+    margin: 0 4px;
   }
 
   .header-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 6px;
-    border: none;
-    border-radius: 3px;
+    justify-content: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 7px;
     background: transparent;
-    color: #fff;
+    color: #57534e;
     font: inherit;
+    font-weight: 500;
     cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease,
+      border-color 0.14s ease;
+  }
+
+  .header-btn.icon-only {
+    width: 30px;
+    padding: 0;
   }
 
   .header-btn:hover {
-    background-color: rgba(255, 255, 255, 0.15);
+    background-color: #efebe3;
+    border-color: #e5dfd3;
+    color: #1c1917;
+  }
+
+  .header-btn.close-btn:hover {
+    background-color: #fef2f2;
+    border-color: #fecaca;
+    color: #b42318;
+  }
+
+  .header-btn:focus-visible {
+    outline: 2px solid #b83214;
+    outline-offset: 1px;
   }
 
   .icon {
     width: 15px;
     height: 15px;
     display: block;
-  }
-
-  .rotate180 {
-    transform: rotate(180deg);
+    flex-shrink: 0;
   }
 
   .body {
     flex: 1;
     overflow: auto;
-    padding: 28px 36px 28px 48px;
+    padding: 24px 28px 28px 42px;
+    scrollbar-width: thin;
+    scrollbar-color: #d6d0c4 transparent;
+  }
+
+  .body::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  .body::-webkit-scrollbar-thumb {
+    background-color: #d6d0c4;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  .body::-webkit-scrollbar-thumb:hover {
+    background-color: #a8a29e;
+  }
+
+  .footer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    height: 32px;
+    background-color: #faf9f6;
+    border-top: 1px solid #efebe3;
+    font-size: 11px;
+    color: #78716c;
+    letter-spacing: 0.01em;
+  }
+
+  .kbd {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background-color: #fff;
+    border: 1px solid #dcd6ca;
+    color: #57534e;
+    margin-right: 4px;
   }
 
   .failed-message {
-    padding: 10px 14px;
+    padding: 13px 16px;
     margin-bottom: 16px;
-    background-color: #bc2d09;
-    border-radius: 3px;
-    color: #fff;
+    background-color: #fef3f2;
+    border: 1px solid #fecdca;
+    border-radius: 8px;
+    color: #912018;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
       Helvetica, Arial, sans-serif;
-    font-size: 14px;
-    line-height: 1.4;
+    font-size: 13px;
+    line-height: 1.5;
   }
 
   .failed-message a {
-    color: #fff;
+    color: #912018;
+    font-weight: 600;
     text-decoration: underline;
   }
 
   pre {
     margin: 0;
+    padding: 16px;
+    background-color: #faf9f6;
+    border: 1px solid #e9e4db;
+    border-radius: 8px;
     white-space: pre-wrap;
     word-break: break-word;
-    font-family: monospace;
-    font-size: 14px;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+      monospace;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #44403c;
   }
 
-  ${ke}
-`;function Qe(s){let e=[];for(let t of["int","float","string","bool","array","object","null"])s?.[t]&&e.push(`--vd-${t}: ${s[t]}`);return e.join("; ")}function Ue({dumps:s=null,rawSelection:e="",colors:t={},cascade:r=!1}){let i=document.createElement("div");i.setAttribute("data-var-masterpiece","");let o=i.attachShadow({mode:"open"}),n=!1,l=new Set,a=()=>{window.removeEventListener("keydown",p),i.remove()},p=f=>{f.key==="Escape"&&a()},u=()=>{l.size!==0&&(l=new Set,O())},c=()=>{let f=new Set;for(let b of s??[])K(b,f);l=f,O()},m=f=>{let b=new Set(l);if(b.has(f))b.delete(f);else if(b.add(f),r)for(let Re of f.values??[])K(Re.value,b);l=b,O()},g=()=>{n=!n,O()},S=()=>{chrome.runtime.sendMessage({action:k.openOptionsPage})},O=()=>{let f=Array.isArray(s);B(d`
-        <style>${Ge}</style>
+  ${Ne}
+`;function lt(o){let e=[];for(let t of["int","float","string","bool","array","object","null"])o?.[t]&&e.push(`--vd-${t}: ${o[t]}`);return e.join("; ")}function ct(o){return o<10?`${o.toFixed(1)}ms`:`${Math.round(o)}ms`}function Be({dumps:o=null,rawSelection:e="",parseMs:t=0,colors:r={},cascade:s=!1}){let n=performance.now(),i=document.createElement("div");i.setAttribute("data-var-masterpiece","");let d=i.attachShadow({mode:"open"}),a=!1,p=new Set,u=t,l=()=>{window.removeEventListener("keydown",g),i.remove()},g=f=>{f.key==="Escape"&&l()},b=f=>{f.target===f.currentTarget&&l()},k=()=>{p.size!==0&&(p=new Set,w())},Ie=()=>{let f=new Set;for(let m of o??[])F(m,f);p=f,w()},Ve=f=>{let m=new Set(p);if(m.has(f))m.delete(f);else if(m.add(f),s)for(let K of f.values??[])F(K.value,m);p=m,w()},Fe=()=>{a=!a,w()},Ke=()=>{chrome.runtime.sendMessage({action:P.openOptionsPage})},w=()=>{let f=Array.isArray(o),m=f?o.length:0,K=f?`${m>1?`${m} var_dumps`:"var_dump"} made into a masterpiece in ${ct(u)}`:"Unparsed selection";I(c`
+        <style>${at}</style>
         <div
-          class="modal ${n?"full-screen":""}"
-          style=${Qe(t)}
-          role="dialog"
-          aria-label="var_masterpiece viewer"
+          class="backdrop ${a?"full-screen":""}"
+          @click=${b}
         >
-          <div class="header">
-            <div class="header-group">
-              ${f?d`
-                    <button
-                      type="button"
-                      class="header-btn"
-                      @click=${u}
-                    >
-                      <img
-                        class="icon"
-                        src=${D("chevron-sign-down.svg")}
-                        alt=""
-                      />
-                      Expand All
-                    </button>
-                    <button
-                      type="button"
-                      class="header-btn"
-                      @click=${c}
-                    >
-                      <img
-                        class="icon rotate180"
-                        src=${D("chevron-sign-down.svg")}
-                        alt=""
-                      />
-                      Collapse All
-                    </button>
-                  `:""}
+          <div
+            class="modal ${a?"full-screen":""}"
+            style=${lt(r)}
+            role="dialog"
+            aria-label="var_masterpiece viewer"
+          >
+            <div class="header">
+              <div class="header-group">
+                <span class="brand">
+                  ${Me()}
+                  <span class="wordmark"
+                    ><span class="wordmark-var">var_</span
+                    ><span class="wordmark-masterpiece">masterpiece</span></span
+                  >
+                </span>
+              </div>
+
+              <div class="header-group">
+                ${f?c`
+                      <div
+                        class="segmented"
+                        role="group"
+                        aria-label="Tree expansion"
+                      >
+                        <button
+                          type="button"
+                          class="segmented-btn"
+                          title="Expand all"
+                          aria-label="Expand all"
+                          @click=${k}
+                        >
+                          ${Oe()}
+                        </button>
+                        <span
+                          class="segmented-divider"
+                          aria-hidden="true"
+                        ></span>
+                        <button
+                          type="button"
+                          class="segmented-btn"
+                          title="Collapse all"
+                          aria-label="Collapse all"
+                          @click=${Ie}
+                        >
+                          ${Te()}
+                        </button>
+                      </div>
+                      <span class="divider" aria-hidden="true"></span>
+                      <button
+                        type="button"
+                        class="header-btn icon-only"
+                        title=${a?"Exit fullscreen":"Fullscreen"}
+                        aria-label="Toggle fullscreen"
+                        @click=${Fe}
+                      >
+                        ${a?je():Le()}
+                      </button>
+                      <button
+                        type="button"
+                        class="header-btn icon-only"
+                        title="Settings"
+                        aria-label="Settings"
+                        @click=${Ke}
+                      >
+                        ${He()}
+                      </button>
+                    `:""}
+                <button
+                  type="button"
+                  class="header-btn icon-only close-btn"
+                  title="Close (Esc)"
+                  aria-label="Close"
+                  @click=${l}
+                >
+                  ${Re()}
+                </button>
+              </div>
             </div>
 
-            <div class="header-group">
-              ${f?d`
-                    <button
-                      type="button"
-                      class="header-btn"
-                      title="Toggle fullscreen"
-                      aria-label="Toggle fullscreen"
-                      @click=${g}
-                    >
-                      <img class="icon" src=${D("expand.svg")} alt="" />
-                    </button>
-                    <button
-                      type="button"
-                      class="header-btn"
-                      title="Settings"
-                      aria-label="Settings"
-                      @click=${S}
-                    >
-                      <img class="icon" src=${D("gear.svg")} alt="" />
-                    </button>
-                  `:""}
-              <button
-                type="button"
-                class="header-btn"
-                title="Close"
-                aria-label="Close"
-                @click=${a}
-              >
-                <img class="icon" src=${D("close.svg")} alt="" />
-              </button>
+            <div class="body">
+              ${f?ze(o,p,Ve):c`
+                    <div class="failed-message">
+                      We were not able to parse this var_dump. If this is a
+                      valid var_dump, please
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href="https://github.com/PhilipReasa/var_dump/issues"
+                        >notify us</a
+                      >
+                      so we can get this fixed!
+                    </div>
+                    <pre>${e}</pre>
+                  `}
             </div>
-          </div>
 
-          <div class="body">
-            ${f?Te(s,l,m):d`
-                  <div class="failed-message">
-                    We were not able to parse this var_dump. If this is a valid
-                    var_dump, please
-                    <a
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      href="https://github.com/PhilipReasa/var_dump/issues"
-                      >notify us</a
-                    >
-                    so we can get this fixed!
-                  </div>
-                  <pre>${e}</pre>
-                `}
+            <div class="footer">
+              <span>${K}</span>
+              <span><span class="kbd">Esc</span>to close</span>
+            </div>
           </div>
         </div>
-      `,o)};return window.addEventListener("keydown",p),O(),document.body.appendChild(i),{close:a,host:i}}var P={colors:{},autorun:!1,cascade:!1};function ie(s,e=""){Ue({dumps:s,rawSelection:e,colors:P.colors??{},cascade:P.cascade===!0||P.cascade==="true"})}function Xe(){let s=le();Array.isArray(s)&&ie(s)}function et(){let s=ce();Array.isArray(s)?ie(s):ie(null,he())}chrome.runtime.sendMessage({action:k.getAllOptions},s=>{s&&(P=s),(P.autorun===!0||P.autorun==="true")&&Xe()});chrome.runtime.onMessage.addListener(s=>{s.action===k.displayVarDump&&et()});})();
+      `,d)};return window.addEventListener("keydown",g),w(),document.body.appendChild(i),u=t+(performance.now()-n),w(),{close:l,host:i}}var M={colors:{},autorun:!1,cascade:!1};function se(o,e="",t=0){Be({dumps:o,rawSelection:e,parseMs:t,colors:M.colors??{},cascade:M.cascade===!0||M.cascade==="true"})}function pt(){let o=performance.now(),e=le(),t=performance.now()-o;Array.isArray(e)&&se(e,"",t)}function dt(){let o=performance.now(),e=ce(),t=performance.now()-o;Array.isArray(e)?se(e,"",t):se(null,pe(),t)}chrome.runtime.sendMessage({action:P.getAllOptions},o=>{o&&(M=o),(M.autorun===!0||M.autorun==="true")&&pt()});chrome.runtime.onMessage.addListener(o=>{o.action===P.displayVarDump&&dt()});})();
 /*! Bundled license information:
 
 @lit/reactive-element/css-tag.js:
