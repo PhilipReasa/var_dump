@@ -52,6 +52,7 @@ So here is a simple solution to this problem. Hope it works for you!
 - 1.6.8 -> Manifest v3 Update
 - 1.6.9 -> tech debt paydown
 - 1.6.10 -> Removed log lines that slipped in
+- 1.7.0 -> Replaced jQuery with Lit + Shadow DOM, redesigned modal UI and hanging ruby painting branding, added automated unit/E2E/lint test suite, updated store assets, fixed legacy `"false"` option coercion
 
 ### OLD
 

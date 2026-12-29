@@ -1,6 +1,6 @@
 {
   "name": "var_masterpiece",
-  "version": "1.6.10",
+  "version": "1.7.0",
   "type": "module",
   "description": "Debugging tool for PHP var_dumps",
   "main": "index.js",
