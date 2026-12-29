@@ -42,8 +42,8 @@ describe("parseVarDump", () => {
     assert.equal(parseVarDump("not a var_dump"), null);
   });
 
-  it("parses Test3.html (quotes, empty strings, multiline strings)", () => {
-    const dumps = parseVarDump(loadPageBody("Test3.html"));
+  it("parses quotes-and-multiline-strings.html (quotes, empty strings, multiline strings)", () => {
+    const dumps = parseVarDump(loadPageBody("quotes-and-multiline-strings.html"));
     assert.ok(Array.isArray(dumps));
     assert.equal(dumps.length, 1);
     assert.equal(dumps[0].type, "array");
@@ -52,8 +52,8 @@ describe("parseVarDump", () => {
     assert.equal(dumps[0].values[0].value.value, "value1");
   });
 
-  it("parses test4.html (HTML inside keys and string values)", () => {
-    const dumps = parseVarDump(loadPageBody("test4.html"));
+  it("parses html-in-keys-and-values.html (HTML inside keys and string values)", () => {
+    const dumps = parseVarDump(loadPageBody("html-in-keys-and-values.html"));
     assert.ok(Array.isArray(dumps));
     assert.equal(dumps.length, 1);
     assert.equal(dumps[0].values[0].key, "value has html");
@@ -64,16 +64,16 @@ describe("parseVarDump", () => {
     assert.equal(dumps[0].values[1].key, "&lt;a href='#'&gt;key&lt;/a&gt;");
   });
 
-  it("parses Test5.html (leading newlines and newlines in keys)", () => {
-    const dumps = parseVarDump(loadPageBody("Test5.html"));
+  it("parses newlines-in-keys-and-values.html (leading newlines and newlines in keys)", () => {
+    const dumps = parseVarDump(loadPageBody("newlines-in-keys-and-values.html"));
     assert.ok(Array.isArray(dumps));
     assert.equal(dumps.length, 1);
     assert.equal(dumps[0].count, 3);
     assert.match(dumps[0].values[0].value.value, /Not empty!/);
   });
 
-  it("parses Test6.html (large deeply nested WP_Query object)", () => {
-    const dumps = parseVarDump(loadPageBody("Test6.html"));
+  it("parses nested-wp-query-object.html (large deeply nested WP_Query object)", () => {
+    const dumps = parseVarDump(loadPageBody("nested-wp-query-object.html"));
     assert.ok(Array.isArray(dumps));
     assert.equal(dumps.length, 1);
     assert.equal(dumps[0].type, "object");
@@ -86,8 +86,8 @@ describe("parseVarDump", () => {
     assert.equal(queryVars.value.count, 62);
   });
 
-  it("parses Test9.html (regular and scientific-notation floats)", () => {
-    const dumps = parseVarDump(loadPageBody("Test9.html"));
+  it("parses floats-and-scientific-notation.html (regular and scientific-notation floats)", () => {
+    const dumps = parseVarDump(loadPageBody("floats-and-scientific-notation.html"));
     assert.ok(Array.isArray(dumps));
     assert.equal(dumps[0].count, 4);
     assert.deepEqual(
@@ -98,15 +98,15 @@ describe("parseVarDump", () => {
     assert.equal(dumps[0].values[3].value.value, "1E-19");
   });
 
-  it("parses Test10.html (dashes/apostrophes in keys and '<' in value)", () => {
-    const dumps = parseVarDump(loadPageBody("Test10.html"));
+  it("parses dashes-apostrophes-and-angle-bracket.html (dashes/apostrophes in keys and '<' in value)", () => {
+    const dumps = parseVarDump(loadPageBody("dashes-apostrophes-and-angle-bracket.html"));
     assert.ok(Array.isArray(dumps));
     assert.equal(dumps[0].values[0].key, "array-key-has-dashe's");
     assert.match(dumps[0].values[0].value.value, /^&lt;---/);
   });
 
-  it("parses Test12.html (all core types and PHP references)", () => {
-    const dumps = parseVarDump(loadPageBody("Test12.html"));
+  it("parses all-types-and-references.html (all core types and PHP references)", () => {
+    const dumps = parseVarDump(loadPageBody("all-types-and-references.html"));
     assert.ok(Array.isArray(dumps));
     assert.equal(dumps[0].type, "object");
     assert.equal(dumps[0].properties, 18);
@@ -125,17 +125,17 @@ describe("parseVarDump", () => {
     assert.equal(byKey.objectReference.reference, true);
   });
 
-  it("parses Test13.html and Test14.html ('@' in array/object keys)", () => {
-    const arr = parseVarDump(loadPageBody("Test13.html"));
+  it("parses at-sign-in-array-key.html and at-sign-in-object-property.html ('@' in keys)", () => {
+    const arr = parseVarDump(loadPageBody("at-sign-in-array-key.html"));
     assert.equal(arr[0].values[0].key, "array key has at sign: @");
 
-    const obj = parseVarDump(loadPageBody("Test14.html"));
+    const obj = parseVarDump(loadPageBody("at-sign-in-object-property.html"));
     assert.equal(obj[0].className.class, "stdClass");
     assert.equal(obj[0].values[0].key, "@a");
   });
 
-  it("parses Test17.html (multiple var_dumps and resource type)", () => {
-    const dumps = parseVarDump(loadPageBody("Test17.html"));
+  it("parses multiple-dumps-with-resource.html (multiple var_dumps and resource type)", () => {
+    const dumps = parseVarDump(loadPageBody("multiple-dumps-with-resource.html"));
     assert.ok(Array.isArray(dumps));
     assert.equal(dumps.length, 3);
     assert.equal(dumps[0].values[0].value.type, "resource");
@@ -146,9 +146,12 @@ describe("parseVarDump", () => {
 });
 
 describe("removeBadChars", () => {
-  it("extracts a var_dump wrapped in HTML tags (Test8.html)", () => {
+  it("extracts a var_dump wrapped in HTML tags (selection-wrapped-in-html-tag.html)", () => {
     const raw = simulateInnerHtml(
-      fs.readFileSync(path.join(TEST_PAGES_DIR, "Test8.html"), "utf8")
+      fs.readFileSync(
+        path.join(TEST_PAGES_DIR, "selection-wrapped-in-html-tag.html"),
+        "utf8"
+      )
     );
     const cleaned = removeBadChars(raw);
     const dumps = parseVarDump(cleaned);
@@ -156,9 +159,12 @@ describe("removeBadChars", () => {
     assert.equal(dumps[0].count, 3);
   });
 
-  it("strips leading and trailing garbage around a var_dump (Test16.html)", () => {
+  it("strips leading and trailing garbage around a var_dump (selection-with-surrounding-garbage.html)", () => {
     const raw = simulateInnerHtml(
-      fs.readFileSync(path.join(TEST_PAGES_DIR, "Test16.html"), "utf8")
+      fs.readFileSync(
+        path.join(TEST_PAGES_DIR, "selection-with-surrounding-garbage.html"),
+        "utf8"
+      )
     );
     const cleaned = removeBadChars(raw);
     const dumps = parseVarDump(cleaned);

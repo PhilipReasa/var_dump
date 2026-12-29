@@ -218,10 +218,10 @@ describe(
 
     it("autoruns and renders key fixtures cleanly inside Shadow DOM", async () => {
       const cases = [
-        { file: "Test3.html", minNodes: 11 },
-        { file: "Test9.html", minNodes: 5 },
-        { file: "Test12.html", minNodes: 19 },
-        { file: "Test17.html", minNodes: 6 },
+        { file: "quotes-and-multiline-strings.html", minNodes: 11 },
+        { file: "floats-and-scientific-notation.html", minNodes: 5 },
+        { file: "all-types-and-references.html", minNodes: 19 },
+        { file: "multiple-dumps-with-resource.html", minNodes: 6 },
       ];
 
       for (const { file, minNodes } of cases) {
@@ -257,7 +257,7 @@ describe(
     });
 
     it("safely renders HTML strings and decodes entities without double-escaping", async () => {
-      const tab4 = await openPage(`${baseUrl}/test4.html`);
+      const tab4 = await openPage(`${baseUrl}/html-in-keys-and-values.html`);
       try {
         const res = await tab4.evaluate(`(() => {
           const tree = document.querySelector("[data-var-masterpiece]")?.shadowRoot?.querySelector(".vd-tree");
@@ -273,7 +273,9 @@ describe(
         await tab4.close();
       }
 
-      const tab10 = await openPage(`${baseUrl}/Test10.html`);
+      const tab10 = await openPage(
+        `${baseUrl}/dashes-apostrophes-and-angle-bracket.html`
+      );
       try {
         const text = await tab10.evaluate(
           `document.querySelector("[data-var-masterpiece]")?.shadowRoot?.querySelector(".vd-tree")?.textContent ?? ""`
@@ -285,8 +287,8 @@ describe(
       }
     });
 
-    it("maintains uniform nesting indentation and non-overlapping chevrons on Test6.html", async () => {
-      const tab = await openPage(`${baseUrl}/Test6.html`);
+    it("maintains uniform nesting indentation and non-overlapping chevrons on nested-wp-query-object.html", async () => {
+      const tab = await openPage(`${baseUrl}/nested-wp-query-object.html`);
       try {
         const layout = await tab.evaluate(`(() => {
           const sr = document.querySelector("[data-var-masterpiece]")?.shadowRoot;
@@ -326,7 +328,7 @@ describe(
     });
 
     it("supports collapse/expand all, cascade toggle, fullscreen, and Escape/Close", async () => {
-      const tab = await openPage(`${baseUrl}/Test6.html`);
+      const tab = await openPage(`${baseUrl}/nested-wp-query-object.html`);
       try {
         const res = await tab.evaluate(`(() => {
           const sr = document.querySelector("[data-var-masterpiece]")?.shadowRoot;
@@ -413,7 +415,7 @@ describe(
         await optTab.close();
       }
 
-      const tab = await openPage(`${baseUrl}/Test17.html`);
+      const tab = await openPage(`${baseUrl}/multiple-dumps-with-resource.html`);
       try {
         const intColor = await tab.evaluate(`(() => {
           const intEl = document.querySelector("[data-var-masterpiece]")?.shadowRoot?.querySelector(".int");
