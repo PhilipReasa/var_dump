@@ -1,5 +1,5 @@
 /**
- * Runs the PEG.js formal grammar parser (loaded globally as `varDumpParser`)
+ * Runs the Peggy-generated parser (loaded globally as `varDumpParser`)
  * against the provided text.
  * @param {string | null} dumpText
  * @returns {Array | null}

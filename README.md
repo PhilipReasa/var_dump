@@ -30,6 +30,13 @@ In the repository's **Settings → Pages**, set **Source** to **GitHub Actions**
 and publishes the demo on every push to `master`. It previews the code in this
 repository; the Chrome Web Store may be on a different release.
 
+## Updating the parser
+
+Run `npm ci` and `npm run build` in the `var_dump_grammer` repository. Copy its
+generated `dist/var_dump_grammar.js` to
+`var_masterpiece_extension/core/content_scripts/var_dump_grammar.js` in this
+repository. Both the extension and the live demo use this browser build.
+
 ## Versioning
 
 ### NEW
