@@ -13,7 +13,8 @@
     "@eslint/js": "^10.0.1",
     "esbuild": "^0.28.2",
     "eslint": "^10.17.0",
-    "globals": "^17.15.1"
+    "globals": "^17.15.1",
+    "extension": "^4.6.0"
   },
   "scripts": {
     "build": "node build.mjs",
@@ -22,7 +23,11 @@
     "lint": "eslint .",
     "test:unit": "node --test tests/parsing.test.mjs",
     "test:e2e": "npm run build:docs && node --test tests/extension.e2e.test.mjs",
-    "test": "npm run build && npm run build:docs && node --test tests/lint.test.mjs tests/parsing.test.mjs tests/extension.e2e.test.mjs"
+    "test": "npm run build && npm run build:docs && node --test tests/lint.test.mjs tests/parsing.test.mjs tests/extension.e2e.test.mjs",
+    "dev:firefox": "extension dev var_masterpiece_extension --browser firefox",
+    "dev:edge": "extension dev var_masterpiece_extension --browser edge",
+    "build:firefox": "extension build var_masterpiece_extension --browser firefox",
+    "build:edge": "extension build var_masterpiece_extension --browser edge"
   },
   "repository": {
     "type": "git",

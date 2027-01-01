@@ -15,3 +15,9 @@ node_modules/
 
 # Built GitHub Pages site
 /_site/
+
+# Extension.js local session state
+.extension-js
+
+# Extension.js build output
+/dist/

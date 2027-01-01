@@ -5,6 +5,7 @@ export default [
   {
     ignores: [
       "node_modules/**",
+      "dist/**",
       "docs/**",
       "_site/**",
       "_archived_builds/**",
