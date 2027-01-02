@@ -29,5 +29,10 @@
   "options_ui": {
     "page": "options/options.html",
     "open_in_tab": false
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "var-masterpiece@philipreasa.github.io"
+    }
   }
 }
